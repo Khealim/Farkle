@@ -7,8 +7,8 @@ interface Props {
 const TARGETS = [1000, 2000, 4000, 8000];
 
 export function SetupScreen({ onStart }: Props) {
-  const [p1, setP1] = useState('Henry');
-  const [p2, setP2] = useState('Hans');
+  const [p1, setP1] = useState('Tomi');
+  const [p2, setP2] = useState('Évi');
   const [target, setTarget] = useState(4000);
 
   return (
