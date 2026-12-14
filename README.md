@@ -1,0 +1,56 @@
+# Farkle — KCD2 Dice
+
+A two-player, pass-and-play Farkle dice game with 3D graphics, using the
+Kingdom Come: Deliverance 2 rules. Built with React, TypeScript and
+react-three-fiber. Installable as a PWA (fullscreen, works offline).
+
+## Rules
+
+- 6 dice, players alternate turns, first to the target score wins.
+- After every roll you must set aside at least one scoring combination,
+  then either roll the remaining dice or bank your turn total.
+- A roll with no scoring dice is a **farkle** — the whole turn total is lost.
+- If all six dice score (**hot dice**), you pick them all up and keep rolling.
+
+| Combo | Points |
+| --- | --- |
+| Single 1 / 5 | 100 / 50 |
+| Three 1s | 1000 |
+| Three of a kind (2–6) | face × 100 |
+| 4 / 5 / 6 of a kind | 2× / 4× / 8× the triple |
+| Straight 1–5 / 2–6 | 500 / 750 |
+| Full straight 1–6 | 1500 |
+
+## Develop
+
+```bash
+npm install
+npm run dev        # local dev server
+npm test           # engine unit tests (vitest)
+npm run build      # production build into dist/
+npm run preview    # serve the production build locally
+```
+
+The game engine is pure TypeScript in `src/engine/` (scoring + state
+machine), fully covered by tests. The 3D dice live in `src/three/`, the
+screens in `src/ui/`.
+
+## Deploy for free (Vercel)
+
+1. Push this folder to a GitHub repository.
+2. Go to [vercel.com](https://vercel.com), sign in with GitHub, click
+   **Add New → Project**, and import the repository. Vercel auto-detects
+   Vite — just click **Deploy**.
+3. You get a URL like `https://farkle-yourname.vercel.app`. Every push to
+   `main` redeploys automatically.
+
+On iPhone/iPad: open the URL in Safari → Share → **Add to Home Screen**.
+It launches fullscreen like a native app and works offline.
+
+(Netlify and GitHub Pages work just as well — any static host does.)
+
+## Regenerate PWA icons
+
+```bash
+node scripts/gen-icons.mjs
+```

@@ -1,0 +1,345 @@
+:root {
+  --parchment: #e8d9b5;
+  --parchment-dark: #cdb98c;
+  --ink: #2b1d10;
+  --gold: #e8b84b;
+  --wood: #241709;
+  --wood-light: #3d2a14;
+  --red: #8c2b1e;
+  font-family: 'Palatino', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: radial-gradient(ellipse at 50% 30%, var(--wood-light), var(--wood) 75%);
+  color: var(--parchment);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* ---------- setup screen ---------- */
+
+.setup {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  padding-top: calc(24px + env(safe-area-inset-top));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+
+.title {
+  font-size: 56px;
+  letter-spacing: 6px;
+  color: var(--gold);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+  font-variant: small-caps;
+}
+
+.subtitle {
+  opacity: 0.7;
+  font-style: italic;
+  margin-top: -12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(320px, 100%);
+}
+
+.field > span {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  opacity: 0.8;
+}
+
+.field input {
+  font: inherit;
+  font-size: 18px;
+  padding: 10px 14px;
+  background: var(--parchment);
+  color: var(--ink);
+  border: 2px solid var(--parchment-dark);
+  border-radius: 6px;
+  outline: none;
+}
+
+.targets {
+  display: flex;
+  gap: 8px;
+}
+
+.chip {
+  flex: 1;
+  font: inherit;
+  padding: 10px 0;
+  border-radius: 6px;
+  border: 2px solid var(--parchment-dark);
+  background: transparent;
+  color: var(--parchment);
+  cursor: pointer;
+}
+
+.chip-active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+  font-weight: bold;
+}
+
+.rules {
+  width: min(320px, 100%);
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.rules summary {
+  cursor: pointer;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-size: 13px;
+}
+
+.rules table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+
+.rules td {
+  padding: 4px 2px;
+  border-bottom: 1px solid rgba(232, 217, 181, 0.15);
+}
+
+.rules td:last-child {
+  text-align: right;
+  color: var(--gold);
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  font: inherit;
+  font-size: 18px;
+  padding: 13px 26px;
+  border-radius: 8px;
+  border: 2px solid var(--parchment-dark);
+  background: rgba(232, 217, 181, 0.12);
+  color: var(--parchment);
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: transform 0.08s, opacity 0.15s;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #f0c45c, #c99a2e);
+  border-color: #a87d1f;
+  color: var(--ink);
+  font-weight: bold;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.45);
+}
+
+.btn-wide {
+  width: min(320px, 90%);
+}
+
+.btn-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+/* ---------- game screen ---------- */
+
+.game {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.scoreboard {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  padding: 10px 12px 6px;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  position: relative;
+}
+
+.player-card {
+  flex: 1;
+  background: rgba(232, 217, 181, 0.08);
+  border: 2px solid rgba(205, 185, 140, 0.35);
+  border-radius: 10px;
+  padding: 8px 14px;
+  text-align: center;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.player-active {
+  border-color: var(--gold);
+  background: rgba(232, 184, 75, 0.14);
+  box-shadow: 0 0 18px rgba(232, 184, 75, 0.25);
+}
+
+.player-name {
+  font-size: 14px;
+  letter-spacing: 1px;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-score {
+  font-size: 26px;
+  font-weight: bold;
+  color: var(--gold);
+}
+
+.target-badge {
+  position: absolute;
+  left: 50%;
+  top: calc(14px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  font-size: 11px;
+  letter-spacing: 1px;
+  background: var(--wood);
+  border: 1px solid rgba(205, 185, 140, 0.4);
+  padding: 3px 10px;
+  border-radius: 999px;
+  opacity: 0.9;
+}
+
+.tray {
+  flex: 1;
+  min-height: 0;
+}
+
+.controls {
+  padding: 8px 16px;
+  padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.turn-info {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  font-size: 15px;
+}
+
+.turn-label {
+  font-variant: small-caps;
+  letter-spacing: 1px;
+  color: var(--gold);
+}
+
+.turn-score b {
+  color: var(--gold);
+  font-size: 18px;
+}
+
+.sel-score {
+  opacity: 0.75;
+  font-size: 13px;
+}
+
+.rolling-hint {
+  font-style: italic;
+  opacity: 0.7;
+  padding: 13px 0;
+}
+
+.hint {
+  font-size: 13px;
+  opacity: 0.6;
+  font-style: italic;
+}
+
+/* ---------- overlays ---------- */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 6, 2, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s ease;
+  z-index: 10;
+}
+
+.overlay-card {
+  background: linear-gradient(180deg, var(--parchment), var(--parchment-dark));
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 32px 40px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 10px 50px rgba(0, 0, 0, 0.8);
+  border: 3px solid #a87d1f;
+  max-width: 86vw;
+}
+
+.farkle-text {
+  font-size: 44px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  color: var(--red);
+  animation: stamp 0.35s cubic-bezier(0.2, 2.2, 0.4, 1);
+}
+
+.win-text {
+  font-size: 30px;
+  font-weight: bold;
+  color: #7a5a12;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes stamp {
+  from {
+    transform: scale(2.4) rotate(-8deg);
+    opacity: 0;
+  }
+}
