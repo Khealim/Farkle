@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { preloadCats, randomCat } from './cats';
 
 interface Props {
   onDone: () => void;
@@ -11,6 +12,11 @@ const TICK_MS = 850;
 export function LandingScreen({ onDone }: Props) {
   const [phase, setPhase] = useState<'idle' | 'surprise'>('idle');
   const [tick, setTick] = useState(-1); // -1 = "Surprise Szotyi", 0..3 = countdown
+  const cat = useMemo(() => randomCat(), []);
+
+  useEffect(() => {
+    preloadCats();
+  }, []);
 
   useEffect(() => {
     if (phase !== 'surprise') return;
@@ -42,7 +48,7 @@ export function LandingScreen({ onDone }: Props) {
 
   return (
     <div className="landing landing-surprise">
-      <img className="landing-photo szotyi-photo" src="/szotyi.jpg" alt="" draggable={false} />
+      <img className="landing-photo szotyi-photo" src={cat} alt="" draggable={false} />
       <div className="landing-veil" />
       <div className="landing-content">
         {tick === -1 ? (

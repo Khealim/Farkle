@@ -1,8 +1,9 @@
-import { useEffect, type Dispatch } from 'react';
+import { useEffect, useMemo, type Dispatch } from 'react';
 import type { Action, GameState } from '../engine/types';
 import { canAct, randomFaces, rollableCount, selectionScore } from '../engine/game';
 import { bestPossible } from '../engine/scoring';
 import { DiceTray } from '../three/DiceTray';
+import { randomCat } from './cats';
 
 interface Props {
   state: GameState;
@@ -16,6 +17,8 @@ export function GameScreen({ state, dispatch, onNewGame }: Props) {
   const { players, current, phase, turnScore, target } = state;
   const selScore = selectionScore(state);
   const actionable = canAct(state);
+  // one cat per roll, so each farkle gets a fresh Szotyi
+  const farkleCat = useMemo(() => randomCat(), [state.rollId]);
 
   useEffect(() => {
     if (phase !== 'rolling') return;
@@ -93,6 +96,7 @@ export function GameScreen({ state, dispatch, onNewGame }: Props) {
       {phase === 'farkle' && (
         <div className="overlay">
           <div className="overlay-card">
+            <img className="farkle-cat" src={farkleCat} alt="Szotyi judges you" />
             <div className="farkle-text">FARKLE!</div>
             <p>
               {players[current].name} loses {turnScore > 0 ? `${turnScore} points` : 'the turn'}.
