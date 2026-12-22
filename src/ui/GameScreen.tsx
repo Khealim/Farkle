@@ -64,7 +64,7 @@ export function GameScreen({
   onStats,
 }: Props) {
   const { players, current, phase, target, fun } = state;
-  const { hand, layout, theme, update } = useSettings();
+  const { layout, theme, update } = useSettings();
   const effectiveLayout = useEffectiveLayout();
   const actionable = canAct(state);
   const selScore = phase === 'selecting' ? selectionScore(state) : null;
@@ -119,23 +119,39 @@ export function GameScreen({
   const after = phase === 'gameOver' && state.winner !== null ? recordGameWin(match, state.winner) : null;
   const matchOver = after ? matchWinner(after) !== null : false;
 
-  const rollButton = (
-    <button key="roll" className="btn btn-roll" disabled={!actionable} onClick={roll}>
-      Roll {rollableCount(state)}
-    </button>
+  // The same controls are mirrored on both sides of the screen, so either player can use them.
+  // Roll is always the bottom button; Bank sits above it and needs a press-and-hold.
+  const renderStack = (side: 'left' | 'right') => (
+    <div key={side} className={`btn-stack btn-stack-${side}`}>
+      {phase === 'selecting' && (
+        <HoldButton
+          label="Hold to Bank"
+          className="btn-primary btn-bank"
+          disabled={!actionable}
+          onConfirm={() => dispatch({ type: 'BANK' })}
+        />
+      )}
+      {phase === 'turnStart' && (
+        <button className="btn btn-primary btn-roll" onClick={roll}>
+          🎲 Roll the dice
+        </button>
+      )}
+      {phase === 'rolling' && (
+        <button className="btn btn-roll" disabled>
+          Rolling&hellip;
+        </button>
+      )}
+      {phase === 'selecting' && (
+        <button className="btn btn-roll" disabled={!actionable} onClick={roll}>
+          Roll {rollableCount(state)}
+        </button>
+      )}
+    </div>
   );
-  const bankButton = (
-    <HoldButton
-      key="bank"
-      label="Hold to Bank"
-      className="btn-primary btn-bank"
-      disabled={!actionable}
-      onConfirm={() => dispatch({ type: 'BANK' })}
-    />
-  );
+  const showButtons = phase === 'turnStart' || phase === 'rolling' || phase === 'selecting';
 
   return (
-    <div className={`game layout-${effectiveLayout} hand-${hand} theme-${theme}`}>
+    <div className={`game layout-${effectiveLayout} theme-${theme}`}>
       <header className="scoreboard">
         {players.map((p, i) => (
           <div key={i} className={`player-card ${i === current && phase !== 'gameOver' ? 'player-active' : ''}`}>
@@ -205,32 +221,16 @@ export function GameScreen({
           )}
         </div>
 
-        {phase === 'turnStart' && (
-          <button className="btn btn-primary btn-wide" onClick={roll}>
-            🎲 Roll the dice
-          </button>
-        )}
-
-        {phase === 'rolling' && <div className="rolling-hint">Rolling&hellip;</div>}
-
-        {phase === 'selecting' && (
-          // Roll sits under the dominant thumb; Bank is on the far side and needs a hold.
-          <div className="btn-row">
-            {hand === 'right' ? [bankButton, rollButton] : [rollButton, bankButton]}
+        {showButtons && (
+          <div className="btn-sides">
+            {renderStack('left')}
+            {renderStack('right')}
           </div>
         )}
 
         <div className="tools">
           <button className="tool" aria-label="Rules" title="Rules" onClick={() => setShowRules(true)}>
             ?
-          </button>
-          <button
-            className="tool"
-            aria-label="Switch hand layout"
-            title="Switch hand"
-            onClick={() => update({ hand: hand === 'right' ? 'left' : 'right' })}
-          >
-            {hand === 'right' ? '🫱' : '🫲'}
           </button>
           <button
             className="tool tool-layout"

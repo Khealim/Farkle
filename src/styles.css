@@ -178,28 +178,30 @@ body {
   box-shadow: 0 3px 14px rgba(0, 0, 0, 0.45);
 }
 
-.btn-wide {
-  width: min(320px, 90%);
-}
-
-.btn-row {
+/* Two mirrored stacks, one per side: Bank above, Roll at the bottom. */
+.btn-sides {
   display: flex;
-  gap: 12px;
-  justify-content: center;
-  width: 100%;
-  max-width: 560px;
-}
-
-/* Bank and Roll sit at opposite edges so a thumb can't hit both. */
-.btn-row {
   justify-content: space-between;
-  gap: 36px;
+  gap: 16px;
+  width: 100%;
+  max-width: 640px;
 }
 
-.btn-row .btn {
-  flex: 1;
-  padding: 16px 8px;
+.btn-stack {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 260px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn-stack .btn {
+  width: 100%;
   min-height: 60px;
+  padding: 14px 6px;
+  font-size: 17px;
 }
 
 .btn-roll {
@@ -848,13 +850,13 @@ body {
 .game.layout-landscape .turn-info {
   position: absolute;
   left: 50%;
-  bottom: 16px;
+  bottom: 64px;
   transform: translateX(-50%);
   white-space: nowrap;
 }
 
-/* Roll / Bank live in the bottom corners, where two-handed thumbs rest. */
-.game.layout-landscape .btn-row {
+/* Both stacks sit in the bottom corners, so each player has their own Roll and Bank. */
+.game.layout-landscape .btn-sides {
   position: absolute;
   left: max(20px, env(safe-area-inset-left));
   right: max(20px, env(safe-area-inset-right));
@@ -864,50 +866,23 @@ body {
   pointer-events: none;
 }
 
-.game.layout-landscape .btn-row .btn {
+.game.layout-landscape .btn-stack {
   flex: 0 1 210px;
-  min-width: 0;
+  pointer-events: none;
+}
+
+.game.layout-landscape .btn-stack .btn {
   pointer-events: auto;
 }
 
-.game.layout-landscape .btn-wide {
-  position: absolute;
-  bottom: calc(18px + env(safe-area-inset-bottom));
-  width: 230px;
-  pointer-events: auto;
-}
-
-.game.layout-landscape.hand-right .btn-wide {
-  right: max(20px, env(safe-area-inset-right));
-}
-
-.game.layout-landscape.hand-left .btn-wide {
-  left: max(20px, env(safe-area-inset-left));
-}
-
-.game.layout-landscape .rolling-hint {
-  position: absolute;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%);
-  padding: 0;
-}
-
-/* utility buttons: a slim column on the screen edge opposite the main hand */
+/* utility buttons: a small row in the middle of the bottom edge */
 .game.layout-landscape .tools {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  flex-direction: column;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  flex-direction: row;
   pointer-events: auto;
-}
-
-.game.layout-landscape.hand-right .tools {
-  left: max(14px, env(safe-area-inset-left));
-}
-
-.game.layout-landscape.hand-left .tools {
-  right: max(14px, env(safe-area-inset-right));
 }
 
 .tool-layout {
@@ -930,37 +905,22 @@ body {
     top: calc(112px + env(safe-area-inset-top));
   }
 
-  .game.layout-landscape .btn-row {
+  .game.layout-landscape .btn-sides {
     left: 12px;
     right: 12px;
-    gap: 12px;
   }
 
-  .game.layout-landscape .btn-row .btn {
+  .game.layout-landscape .btn-stack {
     flex: 1 1 0;
-    min-width: 0;
-    font-size: 16px;
+    max-width: none;
   }
 
   .game.layout-landscape .turn-info {
-    bottom: 96px;
+    bottom: 172px;
   }
 
-  .game.layout-landscape .btn-wide {
-    left: 12px;
-    right: 12px;
-    width: auto;
-  }
-
-  .game.layout-landscape .tools,
-  .game.layout-landscape.hand-right .tools,
-  .game.layout-landscape.hand-left .tools {
-    top: auto;
-    bottom: 140px;
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    flex-direction: row;
+  .game.layout-landscape .tools {
+    bottom: calc(220px + env(safe-area-inset-bottom));
   }
 }
 
@@ -1435,12 +1395,6 @@ div.die-card {
   }
 }
 
-.rolling-hint {
-  font-style: italic;
-  opacity: 0.7;
-  padding: 13px 0;
-}
-
 .hint {
   font-size: 13px;
   opacity: 0.6;
@@ -1515,6 +1469,22 @@ div.die-card {
 
 .landing-surprise .landing-content {
   justify-content: center;
+}
+
+.skip-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  text-align: center;
+  font-style: italic;
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: var(--parchment);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+  opacity: 0.65;
+  pointer-events: none;
+  z-index: 3;
 }
 
 .surprise-text {

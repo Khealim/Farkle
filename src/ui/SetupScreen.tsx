@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { BestOf } from '../engine/match';
 import { FunRules, ScoringTable } from './Rules';
 import { useSettings } from './SettingsContext';
-import type { Hand, Layout, Theme } from './settings';
+import type { Layout, Theme } from './settings';
 
 interface Props {
   initial: { names: [string, string]; target: number; bestOf: BestOf };
@@ -29,10 +29,6 @@ const LAYOUTS: { value: Layout; label: string }[] = [
   { value: 'auto', label: 'Auto' },
   { value: 'portrait', label: 'Portrait' },
   { value: 'landscape', label: 'Landscape' },
-];
-const HANDS: { value: Hand; label: string }[] = [
-  { value: 'left', label: '🫲 Left' },
-  { value: 'right', label: 'Right 🫱' },
 ];
 
 function Chips<T extends string>({
@@ -64,7 +60,7 @@ export function SetupScreen({ initial, onStart, onStats }: Props) {
   const [p2, setP2] = useState(initial.names[1]);
   const [target, setTarget] = useState(initial.target);
   const [bestOf, setBestOf] = useState<BestOf>(initial.bestOf);
-  const { hand, layout, theme, fun, update } = useSettings();
+  const { layout, theme, fun, update } = useSettings();
 
   return (
     <div className="setup">
@@ -132,11 +128,6 @@ export function SetupScreen({ initial, onStart, onStats }: Props) {
       <div className="field">
         <span>Layout</span>
         <Chips options={LAYOUTS} value={layout} onChange={(v) => update({ layout: v })} />
-      </div>
-
-      <div className="field">
-        <span>Your hand</span>
-        <Chips options={HANDS} value={hand} onChange={(v) => update({ hand: v })} />
       </div>
 
       <button

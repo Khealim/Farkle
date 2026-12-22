@@ -1,3 +1,5 @@
+import { isSzotyi } from './szotyi';
+
 export interface PlayerStats {
   name: string;
   gamesPlayed: number;
@@ -49,7 +51,9 @@ function entry(stats: Stats, name: string): PlayerStats {
   return { ...blank(name), ...stats[keyOf(name)] };
 }
 
+/** Szotyi can't lose, so he is kept out of every record (the dice are rigged for him). */
 function put(stats: Stats, name: string, patch: Partial<PlayerStats>): Stats {
+  if (isSzotyi(name)) return stats;
   return { ...stats, [keyOf(name)]: { ...entry(stats, name), name: name.trim(), ...patch } };
 }
 
@@ -120,7 +124,10 @@ export function loadStats(storage: Pick<Storage, 'getItem'> = localStorage): Sta
     if (!raw) return {};
     const parsed = JSON.parse(raw) as Stats;
     const out: Stats = {};
-    for (const [key, value] of Object.entries(parsed)) out[key] = { ...blank(value.name), ...value };
+    for (const [key, value] of Object.entries(parsed)) {
+      if (isSzotyi(value.name)) continue; // drop entries saved before Szotyi was excluded
+      out[key] = { ...blank(value.name), ...value };
+    }
     return out;
   } catch {
     return {};

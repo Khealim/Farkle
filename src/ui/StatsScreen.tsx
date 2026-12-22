@@ -136,30 +136,34 @@ function FameTab({
 
       <section className="stats-section fame">
         <h2>⚔️ Epic games</h2>
-        {!biggestWin || !closestWin ? (
+        {!biggestWin && !closestWin ? (
           <p className="stats-empty">Finish a game to set the first records.</p>
         ) : (
           <div className="epic">
-            <p>
-              <b>Biggest win</b>
-              <span>
-                {biggestWin.winner} beat {biggestWin.loser}{' '}
-                <em>
-                  {biggestWin.winnerScore}&ndash;{biggestWin.loserScore}
-                </em>{' '}
-                <small>({biggestWin.margin} ahead &middot; {day(biggestWin.at)})</small>
-              </span>
-            </p>
-            <p>
-              <b>Closest game</b>
-              <span>
-                {closestWin.winner} edged {closestWin.loser}{' '}
-                <em>
-                  {closestWin.winnerScore}&ndash;{closestWin.loserScore}
-                </em>{' '}
-                <small>({closestWin.margin} ahead &middot; {day(closestWin.at)})</small>
-              </span>
-            </p>
+            {biggestWin && (
+              <p>
+                <b>Biggest win</b>
+                <span>
+                  {biggestWin.winner} beat {biggestWin.loser}{' '}
+                  <em>
+                    {biggestWin.winnerScore}&ndash;{biggestWin.loserScore}
+                  </em>{' '}
+                  <small>({biggestWin.margin} ahead &middot; {day(biggestWin.at)})</small>
+                </span>
+              </p>
+            )}
+            {closestWin && (
+              <p>
+                <b>Closest game</b>
+                <span>
+                  {closestWin.winner} edged {closestWin.loser}{' '}
+                  <em>
+                    {closestWin.winnerScore}&ndash;{closestWin.loserScore}
+                  </em>{' '}
+                  <small>({closestWin.margin} ahead &middot; {day(closestWin.at)})</small>
+                </span>
+              </p>
+            )}
           </div>
         )}
       </section>
