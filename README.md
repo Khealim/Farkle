@@ -32,6 +32,21 @@ Choose **Single game**, **Best of 3** or **Best of 5** on the setup screen.
   "best available" hint, no amounts on the buttons. Banked scores stay on the
   scoreboard, so you still have to count the turn yourself.
 
+## Extras (v1.2)
+
+- **Hold to Bank:** Bank only fires after a ~0.65 s press-and-hold (with a fill
+  animation), so a quick accidental tap can't bank. Roll and Bank sit at opposite
+  edges, and Roll is under your dominant thumb. Pick **Left / Right** hand on the
+  setup screen, or flip it any time with the hand button in the game.
+- **Landscape / tablet layout:** the dice fill the left side, scoreboard and
+  controls sit in a side panel. The camera also adapts so all dice fit on narrow phones.
+- **Stats & Hall of Shame:** saved on the device (localStorage) — game/match
+  records, best turn, farkle counts, costliest farkle and farkle rate.
+- **Rematch** keeps names and settings and gives the other player the first start.
+- **Photo on match win** (`HER_PHOTOS` in `src/ui/cats.ts`: add more photos there).
+- **Rules popup** with the **?** button during a game.
+- **Easter egg:** a player whose name contains "Szotyi" rolls only 1s. 😼
+
 ## Develop
 
 ```bash

@@ -1,27 +1,49 @@
-import { useEffect, useMemo, type Dispatch } from 'react';
+import { useEffect, useMemo, useState, type Dispatch } from 'react';
 import type { Action, GameState } from '../engine/types';
-import { canAct, randomFaces, rollableCount } from '../engine/game';
+import { canAct, rollableCount } from '../engine/game';
 import { matchWinner, recordGameWin, winsNeeded, type Match } from '../engine/match';
+import { isSzotyi, rollFor } from '../engine/szotyi';
 import { DiceTray } from '../three/DiceTray';
-import { randomCat } from './cats';
+import { SZOTYI_WINS, randomCat, randomHerPhoto } from './cats';
+import { HoldButton } from './HoldButton';
+import { RulesModal } from './Rules';
+import type { Hand } from './settings';
 
 interface Props {
   state: GameState;
   dispatch: Dispatch<Action>;
   match: Match;
-  /** Called after a game ends; the parent records the win and moves on. */
+  hand: Hand;
+  onHandChange: (hand: Hand) => void;
+  /** Called after a non-final game ends; the parent records the win and moves on. */
   onContinue: () => void;
+  onRematch: () => void;
+  onSetup: () => void;
+  onStats: () => void;
 }
 
 const REVEAL_MS = 1450;
 
-export function GameScreen({ state, dispatch, match, onContinue }: Props) {
+export function GameScreen({
+  state,
+  dispatch,
+  match,
+  hand,
+  onHandChange,
+  onContinue,
+  onRematch,
+  onSetup,
+  onStats,
+}: Props) {
   const { players, current, phase, target } = state;
   const actionable = canAct(state);
   const isMatch = match.bestOf > 1;
   const need = winsNeeded(match.bestOf);
+  const [showRules, setShowRules] = useState(false);
+  const [dismissedSzotyi, setDismissedSzotyi] = useState(-1);
   // one cat per roll, so each farkle gets a fresh Szotyi
   const farkleCat = useMemo(() => randomCat(), [state.rollId]);
+  const herPhoto = useMemo(() => randomHerPhoto(), []);
 
   useEffect(() => {
     if (phase !== 'rolling') return;
@@ -30,14 +52,34 @@ export function GameScreen({ state, dispatch, match, onContinue }: Props) {
   }, [phase, state.rollId, dispatch]);
 
   const roll = () => {
-    const n =
-      phase === 'turnStart' ? 6 : rollableCount(state);
-    dispatch({ type: 'ROLL', values: randomFaces(n) });
+    const n = phase === 'turnStart' ? 6 : rollableCount(state);
+    dispatch({ type: 'ROLL', values: rollFor(players[current].name, n) });
   };
+
+  const showSzotyiWins =
+    phase === 'selecting' &&
+    isSzotyi(players[current].name) &&
+    state.dice.every((d) => d.selected && !d.kept && d.value === 1) &&
+    dismissedSzotyi !== state.rollId;
 
   // Preview of the match after this game, for the game-over card.
   const after = phase === 'gameOver' && state.winner !== null ? recordGameWin(match, state.winner) : null;
   const matchOver = after ? matchWinner(after) !== null : false;
+
+  const rollButton = (
+    <button key="roll" className="btn btn-roll" disabled={!actionable} onClick={roll}>
+      Roll {rollableCount(state)}
+    </button>
+  );
+  const bankButton = (
+    <HoldButton
+      key="bank"
+      label="Hold to Bank"
+      className="btn-primary btn-bank"
+      disabled={!actionable}
+      onConfirm={() => dispatch({ type: 'BANK' })}
+    />
+  );
 
   return (
     <div className="game">
@@ -86,16 +128,37 @@ export function GameScreen({ state, dispatch, match, onContinue }: Props) {
         {phase === 'rolling' && <div className="rolling-hint">Rolling&hellip;</div>}
 
         {phase === 'selecting' && (
+          // Roll sits under the dominant thumb; Bank is on the far side and needs a hold.
           <div className="btn-row">
-            <button className="btn" disabled={!actionable} onClick={roll}>
-              Roll {rollableCount(state)}
-            </button>
-            <button className="btn btn-primary" disabled={!actionable} onClick={() => dispatch({ type: 'BANK' })}>
-              Bank
-            </button>
+            {hand === 'right' ? [bankButton, rollButton] : [rollButton, bankButton]}
           </div>
         )}
+
+        <div className="tools">
+          <button className="tool" aria-label="Rules" onClick={() => setShowRules(true)}>
+            ?
+          </button>
+          <button
+            className="tool"
+            aria-label="Switch hand layout"
+            onClick={() => onHandChange(hand === 'right' ? 'left' : 'right')}
+          >
+            {hand === 'right' ? '🫱' : '🫲'}
+          </button>
+        </div>
       </footer>
+
+      {showRules && <RulesModal onClose={() => setShowRules(false)} />}
+
+      {showSzotyiWins && (
+        <div className="overlay" onPointerDown={() => setDismissedSzotyi(state.rollId)}>
+          <div className="overlay-card szotyi-wins">
+            <img className="szotyi-wins-img" src={SZOTYI_WINS} alt="Szotyi, victorious" />
+            <div className="win-text">Szotyi can never lose</div>
+            <p className="tap-hint">tap to continue</p>
+          </div>
+        </div>
+      )}
 
       {phase === 'farkle' && (
         <div className="overlay">
@@ -113,6 +176,7 @@ export function GameScreen({ state, dispatch, match, onContinue }: Props) {
       {phase === 'gameOver' && state.winner !== null && (
         <div className="overlay">
           <div className="overlay-card">
+            {matchOver && <img className="winner-photo" src={herPhoto} alt="" />}
             <div className="win-text">
               🏆 {players[state.winner].name} wins{isMatch && matchOver ? ' the match' : ''}!
             </div>
@@ -124,9 +188,23 @@ export function GameScreen({ state, dispatch, match, onContinue }: Props) {
                 {players[0].name} {after.wins[0]} &ndash; {after.wins[1]} {players[1].name}
               </p>
             )}
-            <button className="btn btn-primary" onClick={onContinue}>
-              {matchOver ? 'Play again' : 'Next game'}
-            </button>
+            {matchOver ? (
+              <div className="overlay-actions">
+                <button className="btn btn-primary" onClick={onRematch}>
+                  Rematch
+                </button>
+                <button className="btn btn-dark" onClick={onStats}>
+                  Stats
+                </button>
+                <button className="btn btn-dark" onClick={onSetup}>
+                  Change setup
+                </button>
+              </div>
+            ) : (
+              <button className="btn btn-primary" onClick={onContinue}>
+                Next game
+              </button>
+            )}
           </div>
         </div>
       )}

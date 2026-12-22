@@ -38,12 +38,21 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 18px;
   padding: 24px;
   padding-top: calc(24px + env(safe-area-inset-top));
   padding-bottom: calc(24px + env(safe-area-inset-bottom));
   overflow-y: auto;
+}
+
+/* centers when it fits, scrolls from the top when it doesn't (short landscape screens) */
+.setup > :first-child {
+  margin-top: auto;
+}
+
+.setup > :last-child {
+  margin-bottom: auto;
 }
 
 .title {
@@ -177,6 +186,68 @@ body {
   display: flex;
   gap: 12px;
   justify-content: center;
+  width: 100%;
+  max-width: 560px;
+}
+
+/* Bank and Roll sit at opposite edges so a thumb can't hit both. */
+.btn-row {
+  justify-content: space-between;
+  gap: 36px;
+}
+
+.btn-row .btn {
+  flex: 1;
+  padding: 16px 8px;
+  min-height: 60px;
+}
+
+.btn-roll {
+  font-weight: bold;
+}
+
+.btn-hold {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.btn-hold-label {
+  position: relative;
+}
+
+.btn-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(36, 23, 9, 0.38);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.btn-holding .btn-hold-fill {
+  animation: holdFill var(--hold-ms, 650ms) linear forwards;
+}
+
+@keyframes holdFill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.btn-quiet {
+  background: transparent;
+  border-color: rgba(205, 185, 140, 0.4);
+  font-size: 15px;
+  padding: 9px 18px;
+}
+
+.btn-dark {
+  background: rgba(36, 23, 9, 0.85);
+  border-color: #a87d1f;
+  color: var(--parchment);
 }
 
 /* ---------- game screen ---------- */
@@ -302,6 +373,253 @@ body {
 
 .match-score {
   font-weight: bold;
+}
+
+/* ---------- extras: tools, rules, stats, photos ---------- */
+
+.tools {
+  display: flex;
+  gap: 12px;
+}
+
+.tool {
+  font: inherit;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid rgba(205, 185, 140, 0.45);
+  background: rgba(232, 217, 181, 0.08);
+  color: var(--parchment);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.overlay-card.rules-card {
+  max-height: 88vh;
+  overflow-y: auto;
+  text-align: left;
+  gap: 12px;
+}
+
+.rules-title {
+  text-align: center;
+  font-variant: small-caps;
+  letter-spacing: 2px;
+}
+
+.rules-list {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.rules-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.rules-table td {
+  padding: 4px 2px;
+  border-bottom: 1px solid rgba(43, 29, 16, 0.2);
+}
+
+.rules-table td:last-child {
+  text-align: right;
+  font-weight: bold;
+}
+
+.szotyi-wins {
+  padding: 16px;
+  cursor: pointer;
+}
+
+.szotyi-wins-img {
+  width: min(520px, 82vw);
+  max-height: 52vh;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 3px solid #a87d1f;
+}
+
+.tap-hint {
+  font-size: 13px;
+  opacity: 0.6;
+  font-style: italic;
+}
+
+.winner-photo {
+  width: min(300px, 62vw);
+  height: min(240px, 32vh);
+  object-fit: cover;
+  object-position: 50% 18%;
+  border-radius: 10px;
+  border: 3px solid #a87d1f;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  margin: 0 auto;
+  animation: zoomIn 0.5s ease-out;
+}
+
+.overlay-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stats {
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 24px;
+  padding-top: calc(24px + env(safe-area-inset-top));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+.stats-title {
+  font-size: 40px;
+  font-variant: small-caps;
+  letter-spacing: 3px;
+  color: var(--gold);
+}
+
+.stats-empty {
+  font-style: italic;
+  opacity: 0.7;
+}
+
+.stats-section {
+  width: min(460px, 100%);
+  background: rgba(232, 217, 181, 0.07);
+  border: 2px solid rgba(205, 185, 140, 0.3);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.stats-section h2 {
+  font-size: 15px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  opacity: 0.85;
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.stats-table th {
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  opacity: 0.6;
+  text-align: right;
+  padding-bottom: 6px;
+}
+
+.stats-table td {
+  text-align: right;
+  padding: 6px 0;
+  border-top: 1px solid rgba(232, 217, 181, 0.12);
+}
+
+.stats-table td:first-child {
+  text-align: left;
+  color: var(--gold);
+  font-weight: bold;
+}
+
+.shame-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shame-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.shame-rank {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--red);
+  color: var(--parchment);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shame-name {
+  flex: 1;
+  font-weight: bold;
+}
+
+.shame-count {
+  color: var(--gold);
+}
+
+.shame-fact {
+  margin-top: 12px;
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.stats-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* ---------- landscape / tablet ---------- */
+
+@media (orientation: landscape) and (min-width: 640px) {
+  .game {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 36%);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .tray {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    height: 100%;
+  }
+
+  .scoreboard {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 6px 6px;
+  }
+
+  .target-badge {
+    position: static;
+    transform: none;
+    align-self: center;
+  }
+
+  .controls {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: center;
+    padding-right: calc(14px + env(safe-area-inset-right));
+    padding-left: 6px;
+  }
+
+  .btn-row {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
 }
 
 /* ---------- decider roll-off ---------- */
