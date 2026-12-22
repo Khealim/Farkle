@@ -6,13 +6,19 @@ export const CATS = [
   '/cats/szotyi5.jpg',
 ];
 
-export function randomCat(): string {
-  return CATS[Math.floor(Math.random() * CATS.length)];
-}
+/** Shown on the match-win screen. Drop more photos into public/ and list them here. */
+export const HER_PHOTOS = ['/landing.jpg'];
+
+export const SZOTYI_WINS = '/cats/szotyiwins.jpg';
+
+const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)];
+
+export const randomCat = () => pick(CATS);
+export const randomHerPhoto = () => pick(HER_PHOTOS);
 
 /** Warm the browser cache so surprise/farkle cats appear instantly. */
 export function preloadCats(): void {
-  for (const src of CATS) {
+  for (const src of [...CATS, SZOTYI_WINS, ...HER_PHOTOS]) {
     const img = new Image();
     img.src = src;
   }

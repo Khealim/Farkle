@@ -30,7 +30,7 @@ export interface GameState {
 }
 
 export type Action =
-  | { type: 'NEW_GAME'; names: [string, string]; target: number }
+  | { type: 'NEW_GAME'; names: [string, string]; target: number; starter?: 0 | 1 }
   | { type: 'ROLL'; values: Face[] }
   | { type: 'REVEAL' }
   | { type: 'TOGGLE'; id: number }

@@ -1,15 +1,28 @@
 import { useState } from 'react';
+import type { BestOf } from '../engine/match';
+import { ScoringTable } from './Rules';
+import type { Hand } from './settings';
 
 interface Props {
-  onStart: (names: [string, string], target: number) => void;
+  initial: { names: [string, string]; target: number; bestOf: BestOf };
+  hand: Hand;
+  onHandChange: (hand: Hand) => void;
+  onStart: (names: [string, string], target: number, bestOf: BestOf) => void;
+  onStats: () => void;
 }
 
 const TARGETS = [1000, 2000, 4000, 8000];
+const MODES: { value: BestOf; label: string }[] = [
+  { value: 1, label: 'Single game' },
+  { value: 3, label: 'Best of 3' },
+  { value: 5, label: 'Best of 5' },
+];
 
-export function SetupScreen({ onStart }: Props) {
-  const [p1, setP1] = useState('Tomi');
-  const [p2, setP2] = useState('Évi');
-  const [target, setTarget] = useState(4000);
+export function SetupScreen({ initial, hand, onHandChange, onStart, onStats }: Props) {
+  const [p1, setP1] = useState(initial.names[0]);
+  const [p2, setP2] = useState(initial.names[1]);
+  const [target, setTarget] = useState(initial.target);
+  const [bestOf, setBestOf] = useState<BestOf>(initial.bestOf);
 
   return (
     <div className="setup">
@@ -40,25 +53,52 @@ export function SetupScreen({ onStart }: Props) {
         </div>
       </div>
 
+      <div className="field">
+        <span>Match</span>
+        <div className="targets">
+          {MODES.map((m) => (
+            <button
+              key={m.value}
+              className={`chip ${m.value === bestOf ? 'chip-active' : ''}`}
+              onClick={() => setBestOf(m.value)}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="field">
+        <span>Your hand</span>
+        <div className="targets">
+          {(['left', 'right'] as const).map((h) => (
+            <button
+              key={h}
+              className={`chip ${h === hand ? 'chip-active' : ''}`}
+              onClick={() => onHandChange(h)}
+            >
+              {h === 'left' ? '🫲 Left' : 'Right 🫱'}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <button
         className="btn btn-primary"
-        onClick={() => onStart([p1.trim() || 'Player 1', p2.trim() || 'Player 2'], target)}
+        onClick={() =>
+          onStart([p1.trim() || 'Player 1', p2.trim() || 'Player 2'], target, bestOf)
+        }
       >
         Begin the game
       </button>
 
+      <button className="btn btn-quiet" onClick={onStats}>
+        Stats &amp; Hall of Shame
+      </button>
+
       <details className="rules">
         <summary>Scoring</summary>
-        <table>
-          <tbody>
-            <tr><td>Single 1 / 5</td><td>100 / 50</td></tr>
-            <tr><td>Three 1s</td><td>1000</td></tr>
-            <tr><td>Three of a kind</td><td>face × 100</td></tr>
-            <tr><td>4 / 5 / 6 of a kind</td><td>2× / 4× / 8× the triple</td></tr>
-            <tr><td>Straight 1–5 / 2–6</td><td>500 / 750</td></tr>
-            <tr><td>Full straight 1–6</td><td>1500</td></tr>
-          </tbody>
-        </table>
+        <ScoringTable />
       </details>
     </div>
   );

@@ -12,12 +12,15 @@ interface Props {
   onTap: (id: number) => void;
 }
 
-/** Pulls the camera back on narrow (portrait) screens so the tray fits. */
+/** Backs the camera off until the full width of the tray (dice + kept rail) fits. */
 function ResponsiveCamera() {
   const { camera, size } = useThree();
   useLayoutEffect(() => {
     const aspect = size.width / size.height;
-    const dist = aspect < 0.9 ? 9.2 - aspect * 2.2 : 7;
+    const halfTan = Math.tan(THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov) / 2);
+    const HALF_WIDTH = 2.9; // world units from center to the outer edge of the rail
+    const fitWidth = HALF_WIDTH / (halfTan * aspect) / 1.03;
+    const dist = Math.max(7, fitWidth);
     camera.position.set(0, dist * 0.82, dist * 0.62);
     camera.lookAt(0, 0, -0.4);
     camera.updateProjectionMatrix();
