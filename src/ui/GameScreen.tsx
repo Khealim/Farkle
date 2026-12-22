@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties, type Dispatch } from 'react';
 import type { Action, GameState } from '../engine/types';
-import { canAct, canBless, canFlip, rollableCount } from '../engine/game';
+import { canAct, canBless, canFlip, rollableCount, selectionScore } from '../engine/game';
 import { matchWinner, recordGameWin, winsNeeded, type Match } from '../engine/match';
 import { SPECIALS, rollValues } from '../engine/specials';
 import { isSzotyi } from '../engine/szotyi';
@@ -67,6 +67,9 @@ export function GameScreen({
   const { hand, layout, theme, update } = useSettings();
   const effectiveLayout = useEffectiveLayout();
   const actionable = canAct(state);
+  const selScore = phase === 'selecting' ? selectionScore(state) : null;
+  const showPot =
+    (phase === 'rolling' || phase === 'selecting') && (state.turnScore > 0 || selScore !== null);
   const isMatch = match.bestOf > 1;
   const need = winsNeeded(match.bestOf);
   const [showRules, setShowRules] = useState(false);
@@ -161,10 +164,22 @@ export function GameScreen({
           rollId={state.rollId}
           onTap={(id) => phase === 'selecting' && dispatch({ type: 'TOGGLE', id })}
         />
-        {state.turnScore > 0 && (phase === 'rolling' || phase === 'selecting') && (
-          <div className="turn-pot" key={state.turnScore} aria-live="polite">
-            <span className="turn-pot-label">Turn</span>
-            <span className="turn-pot-value">{state.turnScore}</span>
+        {showPot && (
+          <div className="turn-pot" aria-live="polite">
+            <div className="pot-cell">
+              <span className="pot-label">Set aside</span>
+              <span className="pot-value" key={`a${state.turnScore}`}>
+                {state.turnScore}
+              </span>
+            </div>
+            {selScore !== null && (
+              <div className="pot-cell pot-potential">
+                <span className="pot-label">Potential +{selScore}</span>
+                <span className="pot-value" key={`p${state.turnScore + selScore}`}>
+                  {state.turnScore + selScore}
+                </span>
+              </div>
+            )}
           </div>
         )}
       </div>

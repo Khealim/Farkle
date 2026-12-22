@@ -42,6 +42,8 @@ function easeOutCubic(t: number) {
 
 export function Die3D({ die, theme, rolling, rollId, onTap }: Props) {
   const group = useRef<THREE.Group>(null!);
+  // the spinner holds the die's rotation; the selection ring stays flat on the outer group
+  const spinner = useRef<THREE.Group>(null!);
   const materials = useMemo(() => dieMaterials(theme, die.special), [theme, die.special]);
   const geometry = useMemo(
     () =>
@@ -87,7 +89,8 @@ export function Die3D({ die, theme, rolling, rollId, onTap }: Props) {
 
   useFrame((state, delta) => {
     const g = group.current;
-    if (!g) return;
+    const r = spinner.current;
+    if (!g || !r) return;
     const a = anim.current;
 
     const restY = die.kept
@@ -114,18 +117,18 @@ export function Die3D({ die, theme, rolling, rollId, onTap }: Props) {
       if (t < 0.62) {
         // free tumble with decaying angular velocity
         const damp = 1 - t * 0.8;
-        g.rotation.x += a.spin.x * damp * delta;
-        g.rotation.y += a.spin.y * damp * delta;
-        g.rotation.z += a.spin.z * damp * delta;
+        r.rotation.x += a.spin.x * damp * delta;
+        r.rotation.y += a.spin.y * damp * delta;
+        r.rotation.z += a.spin.z * damp * delta;
       } else {
         // settle onto the final face
         const k = (t - 0.62) / 0.38;
-        g.quaternion.slerp(targetQuat, easeOutCubic(k) * 0.6 + 0.12);
+        r.quaternion.slerp(targetQuat, easeOutCubic(k) * 0.6 + 0.12);
       }
 
       if (t >= 1) {
         a.active = false;
-        g.quaternion.copy(targetQuat);
+        r.quaternion.copy(targetQuat);
         g.position.set(targetX, DIE_SIZE / 2, targetZ);
       }
       return;
@@ -137,21 +140,23 @@ export function Die3D({ die, theme, rolling, rollId, onTap }: Props) {
     g.position.z = THREE.MathUtils.damp(g.position.z, targetZ, 10, delta);
     const s = THREE.MathUtils.damp(g.scale.x, targetScale, 10, delta);
     g.scale.setScalar(s);
-    g.quaternion.slerp(targetQuat, Math.min(1, 12 * delta));
+    r.quaternion.slerp(targetQuat, Math.min(1, 12 * delta));
   });
 
   return (
     <group ref={group} position={[slotX, DIE_SIZE / 2, slotZ]}>
-      <mesh
-        castShadow
-        receiveShadow
-        geometry={geometry}
-        material={materials}
-        onPointerDown={(e) => {
-          e.stopPropagation();
-          onTap(die.id);
-        }}
-      />
+      <group ref={spinner}>
+        <mesh
+          castShadow
+          receiveShadow
+          geometry={geometry}
+          material={materials}
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            onTap(die.id);
+          }}
+        />
+      </group>
       {die.selected && !die.kept && (
         <mesh position={[0, -DIE_SIZE / 2 + 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.62, 0.78, 32]} />

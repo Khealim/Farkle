@@ -28,10 +28,21 @@ Choose **Single game**, **Best of 3** or **Best of 5** on the setup screen.
 - Players alternate who starts each game.
 - If a Bo3 reaches 1–1 (or a Bo5 reaches 2–2), the deciding game's starter is
   decided by a one-die roll-off each — ties are re-rolled until one die is higher.
-- Scoring help is kept minimal: a **Turn** plaque on the table shows the points you
-  have already set aside this turn (it updates when you roll again). There is no live
-  value for the dice you are currently selecting, no "best available" hint, and no
-  amounts on the buttons — you still work out what a selection is worth yourself.
+- Scoring help is kept small. A **plaque on the table** shows **Set aside** (points you
+  have already locked in this turn) and **Potential** (what the turn is worth if you
+  bank right now, including the dice you've tapped). There is no "best available" hint
+  and no amounts on the buttons.
+
+## The Halls (v2.1)
+
+Open **Halls of Fame & Shame** from the setup screen (or **Stats** after a match). Everything
+is saved on the device.
+
+- **🏆 Hall of Fame:** the five best banked turns (with who and when), best win streak,
+  match run, hot-dice count, blessings used, plus the biggest win and the closest game.
+- **🐈 Shame & Records:** win/loss records, farkle ranking, costliest farkle, farkle rate
+  and the longest run of farkles.
+- **Hold to reset all** wipes both halls. It needs a 1.5 s press-and-hold, so a stray tap can't.
 
 ## Fun mode & special dice (v2.0)
 
