@@ -28,9 +28,10 @@ Choose **Single game**, **Best of 3** or **Best of 5** on the setup screen.
 - Players alternate who starts each game.
 - If a Bo3 reaches 1–1 (or a Bo5 reaches 2–2), the deciding game's starter is
   decided by a one-die roll-off each — ties are re-rolled until one die is higher.
-- Points are not spelled out during play: no running turn total, no
-  "best available" hint, no amounts on the buttons. Banked scores stay on the
-  scoreboard, so you still have to count the turn yourself.
+- Scoring help is kept minimal: a **Turn** plaque on the table shows the points you
+  have already set aside this turn (it updates when you roll again). There is no live
+  value for the dice you are currently selecting, no "best available" hint, and no
+  amounts on the buttons — you still work out what a selection is worth yourself.
 
 ## Fun mode & special dice (v2.0)
 

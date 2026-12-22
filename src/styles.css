@@ -315,6 +315,50 @@ body {
 .tray {
   flex: 1;
   min-height: 0;
+  position: relative;
+}
+
+/* points already set aside this turn, resting on the table */
+.turn-pot {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 18px;
+  border-radius: 12px;
+  border: 2px solid rgba(232, 184, 75, 0.75);
+  background: linear-gradient(180deg, rgba(60, 40, 18, 0.85), rgba(20, 12, 4, 0.85));
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55), 0 0 14px rgba(232, 184, 75, 0.25);
+  pointer-events: none;
+  animation: potPop 0.4s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+
+.turn-pot-label {
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.turn-pot-value {
+  font-size: 26px;
+  font-weight: bold;
+  color: var(--gold);
+}
+
+@keyframes potPop {
+  from {
+    transform: translateX(-50%) scale(0.6);
+    opacity: 0;
+  }
+}
+
+.game.layout-landscape .turn-pot {
+  top: calc(58px + env(safe-area-inset-top));
 }
 
 .controls {
@@ -732,6 +776,10 @@ body {
 
   .game.layout-landscape .target-badge {
     top: calc(78px + env(safe-area-inset-top));
+  }
+
+  .game.layout-landscape .turn-pot {
+    top: calc(112px + env(safe-area-inset-top));
   }
 
   .game.layout-landscape .btn-row {

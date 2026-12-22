@@ -161,6 +161,12 @@ export function GameScreen({
           rollId={state.rollId}
           onTap={(id) => phase === 'selecting' && dispatch({ type: 'TOGGLE', id })}
         />
+        {state.turnScore > 0 && (phase === 'rolling' || phase === 'selecting') && (
+          <div className="turn-pot" key={state.turnScore} aria-live="polite">
+            <span className="turn-pot-label">Turn</span>
+            <span className="turn-pot-value">{state.turnScore}</span>
+          </div>
+        )}
       </div>
 
       <footer className="controls">
