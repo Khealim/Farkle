@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Face } from '../engine/types';
 import { rollStarterDuel, type PlayerIndex } from '../engine/match';
-import { randomFaces } from '../engine/game';
+import { randomFaces } from '../engine/rng';
 
 const PIP_CELLS: Record<Face, number[]> = {
   1: [4],

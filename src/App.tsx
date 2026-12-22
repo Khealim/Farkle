@@ -19,7 +19,8 @@ import {
   saveStats,
   type Stats,
 } from './engine/stats';
-import type { Action } from './engine/types';
+import type { Action, SpecialKind } from './engine/types';
+import { DraftScreen } from './ui/DraftScreen';
 import { GameScreen } from './ui/GameScreen';
 import { LandingScreen } from './ui/LandingScreen';
 import { SetupScreen } from './ui/SetupScreen';
@@ -27,7 +28,7 @@ import { StarterRoll } from './ui/StarterRoll';
 import { StatsScreen } from './ui/StatsScreen';
 import { SettingsProvider } from './ui/SettingsContext';
 
-type Stage = 'landing' | 'setup' | 'starterRoll' | 'game' | 'stats';
+type Stage = 'landing' | 'setup' | 'starterRoll' | 'draft' | 'game' | 'stats';
 
 export default function App() {
   return (
@@ -40,6 +41,7 @@ export default function App() {
 function AppInner() {
   const [stage, setStage] = useState<Stage>('landing');
   const [match, setMatch] = useState<Match>(() => newMatch(['Tomi', 'Évi'], 4000, 3));
+  const [draft, setDraft] = useState<{ match: Match; starter: PlayerIndex } | null>(null);
   const [state, rawDispatch] = useReducer(reducer, newGame(['Tomi', 'Évi'], 4000));
   const [stats, setStats] = useState<Stats>(() => loadStats());
 
@@ -66,18 +68,36 @@ function AppInner() {
     rawDispatch(action);
   }, []);
 
-  const startGame = (m: Match, starter: PlayerIndex) => {
-    rawDispatch({ type: 'NEW_GAME', names: m.names, target: m.target, starter });
+  const beginGame = (m: Match, starter: PlayerIndex, specials?: [SpecialKind, SpecialKind]) => {
+    rawDispatch({
+      type: 'NEW_GAME',
+      names: m.names,
+      target: m.target,
+      starter,
+      fun: m.fun,
+      specials,
+    });
     setStage('game');
+  };
+
+  // In fun mode every game starts with a dice draft.
+  const startGame = (m: Match, starter: PlayerIndex) => {
+    if (m.fun) {
+      setDraft({ match: m, starter });
+      setStage('draft');
+    } else {
+      beginGame(m, starter);
+    }
   };
 
   const startMatch = (
     names: [string, string],
     target: number,
     bestOf: BestOf,
+    fun: boolean,
     firstStarter: PlayerIndex = 0,
   ) => {
-    const m = newMatch(names, target, bestOf, firstStarter);
+    const m = newMatch(names, target, bestOf, firstStarter, fun);
     setMatch(m);
     startGame(m, alternatingStarter(m));
   };
@@ -101,7 +121,13 @@ function AppInner() {
   const onRematch = () => {
     finishGame();
     // the other player gets the first start this time
-    startMatch(match.names, match.target, match.bestOf, match.firstStarter === 0 ? 1 : 0);
+    startMatch(
+      match.names,
+      match.target,
+      match.bestOf,
+      match.fun,
+      match.firstStarter === 0 ? 1 : 0,
+    );
   };
 
   const onSetup = () => {
@@ -122,7 +148,7 @@ function AppInner() {
     return (
       <SetupScreen
         initial={{ names: match.names, target: match.target, bestOf: match.bestOf }}
-        onStart={(n, t, b) => startMatch(n, t, b)}
+        onStart={(n, t, b, f) => startMatch(n, t, b, f)}
         onStats={() => setStage('stats')}
       />
     );
@@ -143,6 +169,15 @@ function AppInner() {
 
   if (stage === 'starterRoll') {
     return <StarterRoll names={match.names} onDone={(starter) => startGame(match, starter)} />;
+  }
+
+  if (stage === 'draft' && draft) {
+    return (
+      <DraftScreen
+        names={draft.match.names}
+        onDone={(specials) => beginGame(draft.match, draft.starter, specials)}
+      />
+    );
   }
 
   return (

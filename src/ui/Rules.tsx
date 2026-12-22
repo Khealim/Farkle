@@ -1,3 +1,6 @@
+import { ALL_SPECIALS, SPECIALS } from '../engine/specials';
+import type { SpecialKind } from '../engine/types';
+
 export function ScoringTable() {
   return (
     <table>
@@ -13,7 +16,42 @@ export function ScoringTable() {
   );
 }
 
-export function RulesModal({ onClose }: { onClose: () => void }) {
+/** Szotyi's Blessing plus the special dice; all six, or just the ones in play. */
+export function FunRules({ only }: { only?: SpecialKind[] }) {
+  const kinds = only && only.length > 0 ? only : ALL_SPECIALS;
+  return (
+    <div className="fun-rules">
+      <p>
+        <b>🐾 Szotyi&rsquo;s Blessing.</b> Once per game, when you farkle, Szotyi forgives you: the
+        dice you just rolled are thrown again, and your turn points are safe.
+      </p>
+      <p>
+        <b>Special dice.</b> Each game, every player drafts one. It takes the place of one of the
+        six dice.
+      </p>
+      <ul className="fun-dice">
+        {kinds.map((k) => (
+          <li key={k} style={{ ['--tint' as string]: SPECIALS[k].tint }}>
+            <span className="fun-icon">{SPECIALS[k].icon}</span>
+            <span>
+              <b>{SPECIALS[k].name}.</b> {SPECIALS[k].rule}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function RulesModal({
+  onClose,
+  fun = false,
+  inPlay,
+}: {
+  onClose: () => void;
+  fun?: boolean;
+  inPlay?: SpecialKind[];
+}) {
   return (
     <div className="overlay" onPointerDown={onClose}>
       <div className="overlay-card rules-card" onPointerDown={(e) => e.stopPropagation()}>
@@ -28,6 +66,12 @@ export function RulesModal({ onClose }: { onClose: () => void }) {
         <div className="rules-table">
           <ScoringTable />
         </div>
+        {fun && (
+          <>
+            <h2 className="rules-title">Fun mode</h2>
+            <FunRules only={inPlay} />
+          </>
+        )}
         <button className="btn btn-primary" onClick={onClose}>
           Back to the game
         </button>

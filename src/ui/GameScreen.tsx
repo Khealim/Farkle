@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState, type Dispatch } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties, type Dispatch } from 'react';
 import type { Action, GameState } from '../engine/types';
-import { canAct, rollableCount } from '../engine/game';
+import { canAct, canBless, canFlip, rollableCount } from '../engine/game';
 import { matchWinner, recordGameWin, winsNeeded, type Match } from '../engine/match';
-import { isSzotyi, rollFor } from '../engine/szotyi';
+import { SPECIALS, rollValues } from '../engine/specials';
+import { isSzotyi } from '../engine/szotyi';
 import { DiceTray } from '../three/DiceTray';
 import { SZOTYI_WINS, randomCat, randomHerPhoto } from './cats';
 import { HoldButton } from './HoldButton';
@@ -26,6 +27,32 @@ interface Props {
 }
 
 const REVEAL_MS = 1450;
+const FORGIVE_MS = 1900;
+
+function Badges({ state, i, onOpen }: { state: GameState; i: 0 | 1; onOpen: () => void }) {
+  const kind = state.specials[i];
+  return (
+    <div className="badges">
+      <button
+        className={`badge ${state.blessings[i] ? 'badge-on' : 'badge-off'}`}
+        aria-label={`Szotyi's Blessing: ${state.blessings[i] ? 'available' : 'used'}`}
+        onClick={onOpen}
+      >
+        🐾
+      </button>
+      {kind && (
+        <button
+          className="badge badge-die"
+          style={{ '--tint': SPECIALS[kind].tint } as CSSProperties}
+          aria-label={SPECIALS[kind].name}
+          onClick={onOpen}
+        >
+          {SPECIALS[kind].icon}
+        </button>
+      )}
+    </div>
+  );
+}
 
 export function GameScreen({
   state,
@@ -36,7 +63,7 @@ export function GameScreen({
   onSetup,
   onStats,
 }: Props) {
-  const { players, current, phase, target } = state;
+  const { players, current, phase, target, fun } = state;
   const { hand, layout, theme, update } = useSettings();
   const effectiveLayout = useEffectiveLayout();
   const actionable = canAct(state);
@@ -44,9 +71,19 @@ export function GameScreen({
   const need = winsNeeded(match.bestOf);
   const [showRules, setShowRules] = useState(false);
   const [dismissedSzotyi, setDismissedSzotyi] = useState(-1);
+  const [forgiveCat, setForgiveCat] = useState<string | null>(null);
   // one cat per roll, so each farkle gets a fresh Szotyi
   const farkleCat = useMemo(() => randomCat(), [state.rollId]);
   const herPhoto = useMemo(() => randomHerPhoto(), []);
+
+  const mySpecial = state.specials[current];
+  const inPlay = state.specials.filter((s): s is NonNullable<typeof s> => s !== null);
+  const blessable = canBless(state);
+  const flippable = canFlip(state);
+  const phoenixSaves =
+    phase === 'farkle' &&
+    state.dice.some((d) => d.special === 'phoenix' && d.kept) &&
+    state.turnScore >= 100;
 
   useEffect(() => {
     if (phase !== 'rolling') return;
@@ -54,9 +91,19 @@ export function GameScreen({
     return () => clearTimeout(t);
   }, [phase, state.rollId, dispatch]);
 
+  useEffect(() => {
+    if (!forgiveCat) return;
+    const t = setTimeout(() => setForgiveCat(null), FORGIVE_MS);
+    return () => clearTimeout(t);
+  }, [forgiveCat]);
+
   const roll = () => {
-    const n = phase === 'turnStart' ? 6 : rollableCount(state);
-    dispatch({ type: 'ROLL', values: rollFor(players[current].name, n) });
+    dispatch({ type: 'ROLL', values: rollValues(state) });
+  };
+
+  const bless = () => {
+    setForgiveCat(farkleCat);
+    dispatch({ type: 'BLESS', values: rollValues(state) });
   };
 
   const showSzotyiWins =
@@ -98,6 +145,7 @@ export function GameScreen({
                 ))}
               </div>
             )}
+            {fun && <Badges state={state} i={i as 0 | 1} onOpen={() => setShowRules(true)} />}
           </div>
         ))}
         <div className="target-badge">
@@ -118,8 +166,21 @@ export function GameScreen({
       <footer className="controls">
         <div className="turn-info">
           <span className="turn-label">{players[current].name}&rsquo;s turn</span>
+          {fun && mySpecial && (
+            <span
+              className="die-chip"
+              style={{ '--tint': SPECIALS[mySpecial].tint } as CSSProperties}
+            >
+              {SPECIALS[mySpecial].icon} {SPECIALS[mySpecial].name}
+            </span>
+          )}
           {phase === 'selecting' && !actionable && (
             <em className="sel-score">pick scoring dice</em>
+          )}
+          {phase === 'selecting' && flippable && (
+            <button className="btn btn-quiet flip-btn" onClick={() => dispatch({ type: 'FLIP' })}>
+              ⏳ Flip the die
+            </button>
           )}
         </div>
 
@@ -169,7 +230,7 @@ export function GameScreen({
         </div>
       </footer>
 
-      {showRules && <RulesModal onClose={() => setShowRules(false)} />}
+      {showRules && <RulesModal onClose={() => setShowRules(false)} fun={fun} inPlay={inPlay} />}
 
       {showSzotyiWins && (
         <div className="overlay" onPointerDown={() => setDismissedSzotyi(state.rollId)}>
@@ -184,13 +245,40 @@ export function GameScreen({
       {phase === 'farkle' && (
         <div className="overlay">
           <div className="overlay-card">
-            <img className="farkle-cat" src={farkleCat} alt="Szotyi judges you" />
+            <div className={`farkle-cat-wrap ${blessable ? 'blessable' : ''}`}>
+              <img className="farkle-cat" src={farkleCat} alt="Szotyi judges you" />
+            </div>
             <div className="farkle-text">FARKLE!</div>
-            <p>{players[current].name} loses the turn.</p>
-            <button className="btn btn-primary" onClick={() => dispatch({ type: 'PASS' })}>
+            <p>
+              {players[current].name} loses the turn
+              {phoenixSaves ? ' — but the Phoenix saves half of it' : ''}.
+            </p>
+            {blessable && (
+              <button className="btn btn-blessing" onClick={bless}>
+                🐾 Szotyi&rsquo;s Blessing
+                <small>Szotyi forgives you &mdash; roll again</small>
+              </button>
+            )}
+            {flippable && (
+              <button className="btn btn-primary" onClick={() => dispatch({ type: 'FLIP' })}>
+                ⏳ Flip the Hourglass Die
+              </button>
+            )}
+            <button
+              className={blessable || flippable ? 'btn btn-dark' : 'btn btn-primary'}
+              onClick={() => dispatch({ type: 'PASS' })}
+            >
               Pass the dice
             </button>
           </div>
+        </div>
+      )}
+
+      {forgiveCat && (
+        <div className="forgive" aria-live="polite">
+          <div className="forgive-rays" />
+          <img className="forgive-cat" src={forgiveCat} alt="" />
+          <div className="forgive-text">Szotyi forgives you</div>
         </div>
       )}
 

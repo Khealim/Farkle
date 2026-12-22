@@ -32,6 +32,26 @@ Choose **Single game**, **Best of 3** or **Best of 5** on the setup screen.
   "best available" hint, no amounts on the buttons. Banked scores stay on the
   scoreboard, so you still have to count the turn yourself.
 
+## Fun mode & special dice (v2.0)
+
+Turn on **Fun mode** on the setup screen (it's off by default and remembered).
+
+- **🐾 Szotyi's Blessing:** once per game, when you farkle, the cat card glows and
+  you can spend the blessing for a free reroll of the dice you just rolled ("Szotyi
+  forgives you"). Your turn points and the dice you set aside stay.
+- **Dice draft:** before every game each player drafts one of three random special
+  dice. It replaces one of the six dice and is tinted so you can see it:
+  - 🃏 **Jester's Die:** a 6 on it is wild — it counts as whatever scores best.
+  - 🪞 **Mirror Die:** copies another die's face on every roll.
+  - 🪙 **Gilded Die:** a set-aside 1 is worth +100 extra, a 5 +50 extra.
+  - 🗡️ **Cutpurse's Die:** bank with it set aside and steal 200 from your opponent.
+  - 🔥 **Phoenix Die:** farkle with it set aside and keep half your banked turn points.
+  - ⏳ **Hourglass Die:** once per turn, flip it to its opposite face — even to undo a farkle.
+- The setup screen shows the app version at the bottom (handy to confirm you got the update).
+
+Special-die rules live in `src/engine/specials.ts` (pure and unit-tested), so new dice
+are one entry in `SPECIALS` plus its effect there.
+
 ## Themes & layout (v1.3)
 
 - **Medieval table** (default): worn tavern planks, a stitched leather dice mat,
