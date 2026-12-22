@@ -7,14 +7,17 @@ import { DiceTray } from '../three/DiceTray';
 import { SZOTYI_WINS, randomCat, randomHerPhoto } from './cats';
 import { HoldButton } from './HoldButton';
 import { RulesModal } from './Rules';
-import type { Hand } from './settings';
+import { useEffectiveLayout, useSettings } from './SettingsContext';
+import type { Layout } from './settings';
+
+const NEXT_LAYOUT: Record<Layout, Layout> = { auto: 'portrait', portrait: 'landscape', landscape: 'auto' };
+const LAYOUT_ICON: Record<Layout, string> = { auto: 'A', portrait: '▯', landscape: '▭' };
+const LAYOUT_NAME: Record<Layout, string> = { auto: 'Auto', portrait: 'Portrait', landscape: 'Landscape' };
 
 interface Props {
   state: GameState;
   dispatch: Dispatch<Action>;
   match: Match;
-  hand: Hand;
-  onHandChange: (hand: Hand) => void;
   /** Called after a non-final game ends; the parent records the win and moves on. */
   onContinue: () => void;
   onRematch: () => void;
@@ -28,14 +31,14 @@ export function GameScreen({
   state,
   dispatch,
   match,
-  hand,
-  onHandChange,
   onContinue,
   onRematch,
   onSetup,
   onStats,
 }: Props) {
   const { players, current, phase, target } = state;
+  const { hand, layout, theme, update } = useSettings();
+  const effectiveLayout = useEffectiveLayout();
   const actionable = canAct(state);
   const isMatch = match.bestOf > 1;
   const need = winsNeeded(match.bestOf);
@@ -82,7 +85,7 @@ export function GameScreen({
   );
 
   return (
-    <div className="game">
+    <div className={`game layout-${effectiveLayout} hand-${hand} theme-${theme}`}>
       <header className="scoreboard">
         {players.map((p, i) => (
           <div key={i} className={`player-card ${i === current && phase !== 'gameOver' ? 'player-active' : ''}`}>
@@ -105,6 +108,7 @@ export function GameScreen({
       <div className="tray">
         <DiceTray
           dice={state.dice}
+          theme={theme}
           rolling={phase === 'rolling'}
           rollId={state.rollId}
           onTap={(id) => phase === 'selecting' && dispatch({ type: 'TOGGLE', id })}
@@ -135,15 +139,32 @@ export function GameScreen({
         )}
 
         <div className="tools">
-          <button className="tool" aria-label="Rules" onClick={() => setShowRules(true)}>
+          <button className="tool" aria-label="Rules" title="Rules" onClick={() => setShowRules(true)}>
             ?
           </button>
           <button
             className="tool"
             aria-label="Switch hand layout"
-            onClick={() => onHandChange(hand === 'right' ? 'left' : 'right')}
+            title="Switch hand"
+            onClick={() => update({ hand: hand === 'right' ? 'left' : 'right' })}
           >
             {hand === 'right' ? '🫱' : '🫲'}
+          </button>
+          <button
+            className="tool tool-layout"
+            aria-label={`Layout: ${LAYOUT_NAME[layout]}. Tap to change`}
+            title={`Layout: ${LAYOUT_NAME[layout]}`}
+            onClick={() => update({ layout: NEXT_LAYOUT[layout] })}
+          >
+            {LAYOUT_ICON[layout]}
+          </button>
+          <button
+            className="tool"
+            aria-label={`Table: ${theme}. Tap to change`}
+            title={`Table: ${theme}`}
+            onClick={() => update({ theme: theme === 'medieval' ? 'regular' : 'medieval' })}
+          >
+            {theme === 'medieval' ? '🏰' : '🎲'}
           </button>
         </div>
       </footer>

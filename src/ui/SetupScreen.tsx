@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import type { BestOf } from '../engine/match';
 import { ScoringTable } from './Rules';
-import type { Hand } from './settings';
+import { useSettings } from './SettingsContext';
+import type { Hand, Layout, Theme } from './settings';
 
 interface Props {
   initial: { names: [string, string]; target: number; bestOf: BestOf };
-  hand: Hand;
-  onHandChange: (hand: Hand) => void;
   onStart: (names: [string, string], target: number, bestOf: BestOf) => void;
   onStats: () => void;
 }
@@ -17,12 +16,50 @@ const MODES: { value: BestOf; label: string }[] = [
   { value: 3, label: 'Best of 3' },
   { value: 5, label: 'Best of 5' },
 ];
+const THEMES: { value: Theme; label: string }[] = [
+  { value: 'medieval', label: '🏰 Medieval' },
+  { value: 'regular', label: '🎲 Regular' },
+];
+const LAYOUTS: { value: Layout; label: string }[] = [
+  { value: 'auto', label: 'Auto' },
+  { value: 'portrait', label: 'Portrait' },
+  { value: 'landscape', label: 'Landscape' },
+];
+const HANDS: { value: Hand; label: string }[] = [
+  { value: 'left', label: '🫲 Left' },
+  { value: 'right', label: 'Right 🫱' },
+];
 
-export function SetupScreen({ initial, hand, onHandChange, onStart, onStats }: Props) {
+function Chips<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="targets">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          className={`chip ${o.value === value ? 'chip-active' : ''}`}
+          onClick={() => onChange(o.value)}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function SetupScreen({ initial, onStart, onStats }: Props) {
   const [p1, setP1] = useState(initial.names[0]);
   const [p2, setP2] = useState(initial.names[1]);
   const [target, setTarget] = useState(initial.target);
   const [bestOf, setBestOf] = useState<BestOf>(initial.bestOf);
+  const { hand, layout, theme, update } = useSettings();
 
   return (
     <div className="setup">
@@ -69,18 +106,18 @@ export function SetupScreen({ initial, hand, onHandChange, onStart, onStats }: P
       </div>
 
       <div className="field">
+        <span>Table</span>
+        <Chips options={THEMES} value={theme} onChange={(v) => update({ theme: v })} />
+      </div>
+
+      <div className="field">
+        <span>Layout</span>
+        <Chips options={LAYOUTS} value={layout} onChange={(v) => update({ layout: v })} />
+      </div>
+
+      <div className="field">
         <span>Your hand</span>
-        <div className="targets">
-          {(['left', 'right'] as const).map((h) => (
-            <button
-              key={h}
-              className={`chip ${h === hand ? 'chip-active' : ''}`}
-              onClick={() => onHandChange(h)}
-            >
-              {h === 'left' ? '🫲 Left' : 'Right 🫱'}
-            </button>
-          ))}
-        </div>
+        <Chips options={HANDS} value={hand} onChange={(v) => update({ hand: v })} />
       </div>
 
       <button

@@ -25,16 +25,23 @@ import { LandingScreen } from './ui/LandingScreen';
 import { SetupScreen } from './ui/SetupScreen';
 import { StarterRoll } from './ui/StarterRoll';
 import { StatsScreen } from './ui/StatsScreen';
-import { loadHand, saveHand, type Hand } from './ui/settings';
+import { SettingsProvider } from './ui/SettingsContext';
 
 type Stage = 'landing' | 'setup' | 'starterRoll' | 'game' | 'stats';
 
 export default function App() {
+  return (
+    <SettingsProvider>
+      <AppInner />
+    </SettingsProvider>
+  );
+}
+
+function AppInner() {
   const [stage, setStage] = useState<Stage>('landing');
   const [match, setMatch] = useState<Match>(() => newMatch(['Tomi', 'Évi'], 4000, 3));
   const [state, rawDispatch] = useReducer(reducer, newGame(['Tomi', 'Évi'], 4000));
   const [stats, setStats] = useState<Stats>(() => loadStats());
-  const [hand, setHandState] = useState<Hand>(() => loadHand());
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -58,11 +65,6 @@ export default function App() {
     }
     rawDispatch(action);
   }, []);
-
-  const setHand = (h: Hand) => {
-    setHandState(h);
-    saveHand(h);
-  };
 
   const startGame = (m: Match, starter: PlayerIndex) => {
     rawDispatch({ type: 'NEW_GAME', names: m.names, target: m.target, starter });
@@ -120,8 +122,6 @@ export default function App() {
     return (
       <SetupScreen
         initial={{ names: match.names, target: match.target, bestOf: match.bestOf }}
-        hand={hand}
-        onHandChange={setHand}
         onStart={(n, t, b) => startMatch(n, t, b)}
         onStats={() => setStage('stats')}
       />
@@ -151,8 +151,6 @@ export default function App() {
       state={state}
       dispatch={dispatch}
       match={match}
-      hand={hand}
-      onHandChange={setHand}
       onContinue={onContinue}
       onRematch={onRematch}
       onSetup={onSetup}
