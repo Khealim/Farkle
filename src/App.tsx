@@ -1,5 +1,5 @@
 import { useCallback, useReducer, useRef, useState } from 'react';
-import { canAct, newGame, reducer, selectionScore } from './engine/game';
+import { canAct, canBless, newGame, reducer, selectionScore } from './engine/game';
 import {
   alternatingStarter,
   isDecider,
@@ -11,11 +11,22 @@ import {
   type PlayerIndex,
 } from './engine/match';
 import {
+  clearFame,
+  emptyFame,
+  loadFame,
+  recordGameFame,
+  recordTurn,
+  saveFame,
+  type Fame,
+} from './engine/fame';
+import {
   clearStats,
   loadStats,
   recordBank,
+  recordBlessing,
   recordFarkle,
   recordGame,
+  recordHotDice,
   saveStats,
   type Stats,
 } from './engine/stats';
@@ -44,11 +55,14 @@ function AppInner() {
   const [draft, setDraft] = useState<{ match: Match; starter: PlayerIndex } | null>(null);
   const [state, rawDispatch] = useReducer(reducer, newGame(['Tomi', 'Évi'], 4000));
   const [stats, setStats] = useState<Stats>(() => loadStats());
+  const [fame, setFame] = useState<Fame>(() => loadFame());
 
   const stateRef = useRef(state);
   stateRef.current = state;
   const statsRef = useRef(stats);
   statsRef.current = stats;
+  const fameRef = useRef(fame);
+  fameRef.current = fame;
 
   const updateStats = (next: Stats) => {
     statsRef.current = next;
@@ -56,14 +70,31 @@ function AppInner() {
     saveStats(next);
   };
 
-  // Stable dispatch that also records stats for banks and farkles.
+  const updateFame = (next: Fame) => {
+    fameRef.current = next;
+    setFame(next);
+    saveFame(next);
+  };
+
+  // Stable dispatch that also records stats and records for banks, farkles, hot dice and blessings.
   const dispatch = useCallback((action: Action) => {
     const s = stateRef.current;
     const who = s.players[s.current].name;
     if (action.type === 'BANK' && canAct(s)) {
-      updateStats(recordBank(statsRef.current, who, s.turnScore + selectionScore(s)!));
+      const points = s.turnScore + selectionScore(s)!;
+      updateStats(recordBank(statsRef.current, who, points));
+      updateFame(recordTurn(fameRef.current, who, points));
     } else if (action.type === 'PASS' && s.phase === 'farkle') {
       updateStats(recordFarkle(statsRef.current, who, s.turnScore));
+    } else if (action.type === 'BLESS' && canBless(s)) {
+      updateStats(recordBlessing(statsRef.current, who));
+    } else if (
+      action.type === 'ROLL' &&
+      s.phase === 'selecting' &&
+      canAct(s) &&
+      s.dice.every((d) => d.kept || d.selected)
+    ) {
+      updateStats(recordHotDice(statsRef.current, who));
     }
     rawDispatch(action);
   }, []);
@@ -109,6 +140,16 @@ function AppInner() {
     const next = recordGameWin(match, winner);
     setMatch(next);
     updateStats(recordGame(statsRef.current, match.names, winner, matchWinner(next)));
+    const loser = winner === 0 ? 1 : 0;
+    updateFame(
+      recordGameFame(
+        fameRef.current,
+        state.players[winner].name,
+        state.players[loser].name,
+        state.players[winner].score,
+        state.players[loser].score,
+      ),
+    );
     return next;
   };
 
@@ -158,10 +199,13 @@ function AppInner() {
     return (
       <StatsScreen
         stats={stats}
+        fame={fame}
         onBack={() => setStage('setup')}
         onReset={() => {
           clearStats();
+          clearFame();
           updateStats({});
+          updateFame(emptyFame());
         }}
       />
     );

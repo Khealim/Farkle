@@ -149,7 +149,7 @@ export function SetupScreen({ initial, onStart, onStats }: Props) {
       </button>
 
       <button className="btn btn-quiet" onClick={onStats}>
-        Stats &amp; Hall of Shame
+        🏆 Halls of Fame &amp; Shame
       </button>
 
       <details className="rules">
