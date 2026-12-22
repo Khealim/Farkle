@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import type { Face } from '../engine/types';
+import type { Face, SpecialKind } from '../engine/types';
+import { SPECIALS } from '../engine/specials';
 import type { Theme } from '../ui/settings';
 import { makeBoneFace } from './textures';
 
@@ -78,15 +79,28 @@ function makeFaceTexture(n: Face): THREE.CanvasTexture {
   return tex;
 }
 
-const cachedMaterials: Partial<Record<Theme, THREE.MeshStandardMaterial[]>> = {};
+const cachedMaterials: Record<string, THREE.MeshStandardMaterial[]> = {};
 
 /**
  * Materials in BoxGeometry order [+x, -x, +y, -y, +z, -z]
  * mapped to faces [3, 4, 1, 6, 2, 5] (opposite faces sum to 7).
+ * Special dice reuse the base textures with a tint and a faint glow.
  */
-export function dieMaterials(theme: Theme): THREE.MeshStandardMaterial[] {
-  let mats = cachedMaterials[theme];
-  if (!mats) {
+export function dieMaterials(theme: Theme, special?: SpecialKind): THREE.MeshStandardMaterial[] {
+  const key = `${theme}:${special ?? 'plain'}`;
+  let mats = cachedMaterials[key];
+  if (mats) return mats;
+
+  if (special) {
+    const tint = new THREE.Color(SPECIALS[special].tint);
+    mats = dieMaterials(theme).map((base) => {
+      const m = base.clone();
+      m.color.copy(tint);
+      m.emissive.copy(tint);
+      m.emissiveIntensity = 0.16;
+      return m;
+    });
+  } else {
     const order: Face[] = [3, 4, 1, 6, 2, 5];
     mats = order.map((face) => {
       if (theme === 'medieval') {
@@ -105,8 +119,8 @@ export function dieMaterials(theme: Theme): THREE.MeshStandardMaterial[] {
         metalness: 0.05,
       });
     });
-    cachedMaterials[theme] = mats;
   }
+  cachedMaterials[key] = mats;
   return mats;
 }
 

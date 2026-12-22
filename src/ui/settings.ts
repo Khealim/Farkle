@@ -6,12 +6,19 @@ export interface Settings {
   hand: Hand;
   layout: Layout;
   theme: Theme;
+  /** Fun mode: Szotyi's Blessing + special dice. Off by default. */
+  fun: boolean;
 }
 
 const KEY = 'farkle.settings.v1';
 const LEGACY_HAND_KEY = 'farkle.hand';
 
-export const DEFAULT_SETTINGS: Settings = { hand: 'right', layout: 'auto', theme: 'medieval' };
+export const DEFAULT_SETTINGS: Settings = {
+  hand: 'right',
+  layout: 'auto',
+  theme: 'medieval',
+  fun: false,
+};
 
 export function loadSettings(): Settings {
   try {
@@ -23,6 +30,7 @@ export function loadSettings(): Settings {
       layout:
         parsed.layout === 'portrait' || parsed.layout === 'landscape' ? parsed.layout : 'auto',
       theme: parsed.theme === 'regular' ? 'regular' : 'medieval',
+      fun: parsed.fun === true,
     };
   } catch {
     return DEFAULT_SETTINGS;

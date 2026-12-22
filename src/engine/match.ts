@@ -1,5 +1,5 @@
 import type { Face } from './types';
-import { randomFaces } from './game';
+import { randomFaces } from './rng';
 
 export type BestOf = 1 | 3 | 5;
 export type PlayerIndex = 0 | 1;
@@ -12,6 +12,8 @@ export interface Match {
   gamesPlayed: number;
   /** Who starts game 1; later games alternate. */
   firstStarter: PlayerIndex;
+  /** Fun mode: Szotyi's Blessing and a special-dice draft each game. */
+  fun: boolean;
 }
 
 export function newMatch(
@@ -19,8 +21,9 @@ export function newMatch(
   target: number,
   bestOf: BestOf,
   firstStarter: PlayerIndex = 0,
+  fun = false,
 ): Match {
-  return { bestOf, names, target, wins: [0, 0], gamesPlayed: 0, firstStarter };
+  return { bestOf, names, target, wins: [0, 0], gamesPlayed: 0, firstStarter, fun };
 }
 
 export function winsNeeded(bestOf: BestOf): number {

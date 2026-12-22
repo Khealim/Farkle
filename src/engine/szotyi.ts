@@ -1,5 +1,5 @@
 import type { Face } from './types';
-import { randomFaces } from './game';
+import { randomFaces } from './rng';
 
 /** Players whose name contains "Szotyi" are blessed: every die they roll is a 1. */
 export function isSzotyi(name: string): boolean {

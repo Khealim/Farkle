@@ -42,7 +42,7 @@ function easeOutCubic(t: number) {
 
 export function Die3D({ die, theme, rolling, rollId, onTap }: Props) {
   const group = useRef<THREE.Group>(null!);
-  const materials = useMemo(() => dieMaterials(theme), [theme]);
+  const materials = useMemo(() => dieMaterials(theme, die.special), [theme, die.special]);
   const geometry = useMemo(
     () =>
       theme === 'medieval'

@@ -315,6 +315,50 @@ body {
 .tray {
   flex: 1;
   min-height: 0;
+  position: relative;
+}
+
+/* points already set aside this turn, resting on the table */
+.turn-pot {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 18px;
+  border-radius: 12px;
+  border: 2px solid rgba(232, 184, 75, 0.75);
+  background: linear-gradient(180deg, rgba(60, 40, 18, 0.85), rgba(20, 12, 4, 0.85));
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55), 0 0 14px rgba(232, 184, 75, 0.25);
+  pointer-events: none;
+  animation: potPop 0.4s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+
+.turn-pot-label {
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.turn-pot-value {
+  font-size: 26px;
+  font-weight: bold;
+  color: var(--gold);
+}
+
+@keyframes potPop {
+  from {
+    transform: translateX(-50%) scale(0.6);
+    opacity: 0;
+  }
+}
+
+.game.layout-landscape .turn-pot {
+  top: calc(58px + env(safe-area-inset-top));
 }
 
 .controls {
@@ -734,6 +778,10 @@ body {
     top: calc(78px + env(safe-area-inset-top));
   }
 
+  .game.layout-landscape .turn-pot {
+    top: calc(112px + env(safe-area-inset-top));
+  }
+
   .game.layout-landscape .btn-row {
     left: 12px;
     right: 12px;
@@ -765,6 +813,361 @@ body {
     right: auto;
     transform: translateX(-50%);
     flex-direction: row;
+  }
+}
+
+/* ---------- fun mode (v2) ---------- */
+
+.field-hint {
+  font-size: 13px;
+  opacity: 0.65;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.version {
+  font-size: 12px;
+  opacity: 0.4;
+  letter-spacing: 2px;
+}
+
+.fun-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.fun-dice {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fun-dice li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border-left: 3px solid var(--tint, var(--gold));
+  background: rgba(232, 217, 181, 0.07);
+  border-radius: 0 8px 8px 0;
+}
+
+.fun-icon {
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.overlay-card .fun-dice li {
+  background: rgba(43, 29, 16, 0.08);
+}
+
+.badges {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.badge {
+  font: inherit;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(205, 185, 140, 0.4);
+  background: rgba(20, 12, 4, 0.5);
+  font-size: 13px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.badge-on {
+  border-color: var(--gold);
+  box-shadow: 0 0 10px rgba(232, 184, 75, 0.7);
+}
+
+.badge-off {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.badge-die {
+  border-color: var(--tint);
+  box-shadow: 0 0 8px var(--tint);
+}
+
+.turn-info {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 6px;
+}
+
+.die-chip {
+  font-size: 13px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--tint);
+  background: rgba(20, 12, 4, 0.55);
+  white-space: nowrap;
+}
+
+.flip-btn {
+  pointer-events: auto;
+  font-size: 14px;
+  padding: 6px 14px;
+  border-color: #8fe3d0;
+}
+
+.btn-blessing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: linear-gradient(180deg, #fff1b8, #f0c45c);
+  border-color: #c99a2e;
+  color: var(--ink);
+  font-weight: bold;
+  box-shadow: 0 0 22px rgba(255, 214, 107, 0.75);
+  animation: blessingGlow 1.8s ease-in-out infinite;
+}
+
+.btn-blessing small {
+  font-weight: normal;
+  font-size: 12px;
+  letter-spacing: 0;
+  opacity: 0.8;
+}
+
+@keyframes blessingGlow {
+  50% {
+    box-shadow: 0 0 36px rgba(255, 224, 130, 1);
+  }
+}
+
+.farkle-cat-wrap {
+  position: relative;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.farkle-cat-wrap .farkle-cat {
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+
+/* a golden halo over the cat when the blessing can still be spent */
+.blessable::before {
+  content: '';
+  position: absolute;
+  inset: -34px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 222, 120, 0.85), rgba(255, 222, 120, 0) 68%);
+  animation: haloPulse 2.2s ease-in-out infinite;
+}
+
+.blessable::after {
+  content: '';
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  width: 96px;
+  height: 22px;
+  transform: translateX(-50%);
+  border: 4px solid #ffd66b;
+  border-radius: 50%;
+  box-shadow: 0 0 14px #ffd66b, inset 0 0 8px rgba(255, 214, 107, 0.7);
+  z-index: 2;
+  animation: haloFloat 2.2s ease-in-out infinite;
+}
+
+@keyframes haloPulse {
+  50% {
+    transform: scale(1.08);
+    opacity: 0.75;
+  }
+}
+
+@keyframes haloFloat {
+  50% {
+    transform: translateX(-50%) translateY(-5px);
+  }
+}
+
+.forgive {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 226, 140, 0.55), rgba(10, 6, 2, 0.8) 75%);
+  animation: forgiveLife 1.9s ease-in-out forwards;
+}
+
+.forgive-rays {
+  position: absolute;
+  inset: -60%;
+  background: repeating-conic-gradient(rgba(255, 230, 150, 0.3) 0 7deg, transparent 7deg 18deg);
+  animation: spin 7s linear infinite;
+  mask-image: radial-gradient(circle, #000 0, transparent 60%);
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 60%);
+}
+
+.forgive-cat {
+  position: relative;
+  width: min(220px, 52vw);
+  max-height: 34vh;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 3px solid #ffd66b;
+  box-shadow: 0 0 40px rgba(255, 214, 107, 0.9);
+  animation: zoomIn 0.5s ease-out;
+}
+
+.forgive-text {
+  position: relative;
+  font-size: clamp(30px, 8vw, 54px);
+  font-variant: small-caps;
+  letter-spacing: 3px;
+  color: #fff1b8;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.95), 0 0 30px rgba(255, 214, 107, 0.9);
+  text-align: center;
+  animation: stamp 0.5s cubic-bezier(0.2, 2, 0.4, 1);
+}
+
+@keyframes forgiveLife {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.draft {
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  padding-top: calc(24px + env(safe-area-inset-top));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.draft-cards,
+.draft-reveal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+  width: 100%;
+  max-width: 900px;
+}
+
+.draft-reveal-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.die-card {
+  font: inherit;
+  color: var(--parchment);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(250px, 100%);
+  padding: 16px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--tint);
+  background: linear-gradient(180deg, rgba(232, 217, 181, 0.1), rgba(20, 12, 4, 0.55));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--tint) 35%, transparent);
+  cursor: pointer;
+  animation: cardIn 0.45s ease-out backwards;
+}
+
+.draft-cards .die-card:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.draft-cards .die-card:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+div.die-card {
+  cursor: default;
+}
+
+.die-card:active {
+  transform: scale(0.97);
+}
+
+.die-card-icon {
+  font-size: 44px;
+  line-height: 1.1;
+  filter: drop-shadow(0 0 10px var(--tint));
+}
+
+.die-card-name {
+  font-size: 20px;
+  font-weight: bold;
+  color: var(--tint);
+  font-variant: small-caps;
+  letter-spacing: 1px;
+}
+
+.die-card-tag {
+  font-style: italic;
+  opacity: 0.75;
+  font-size: 14px;
+}
+
+.die-card-rule {
+  font-size: 14px;
+  line-height: 1.4;
+  opacity: 0.92;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.95);
+  }
+}
+
+@media (max-width: 639px) {
+  .game.layout-landscape .turn-info {
+    flex-wrap: wrap;
+    justify-content: center;
+    white-space: normal;
+    width: calc(100% - 24px);
   }
 }
 
@@ -1045,11 +1448,13 @@ body {
   box-shadow: 0 10px 50px rgba(0, 0, 0, 0.8);
   border: 3px solid #a87d1f;
   max-width: 86vw;
+  max-height: 94vh;
+  overflow-y: auto;
 }
 
 .farkle-cat {
   width: min(260px, 60vw);
-  max-height: 40vh;
+  max-height: 34vh;
   object-fit: cover;
   border-radius: 10px;
   border: 3px solid #a87d1f;

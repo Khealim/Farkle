@@ -1,14 +1,19 @@
 import { useState } from 'react';
 import type { BestOf } from '../engine/match';
-import { ScoringTable } from './Rules';
+import { FunRules, ScoringTable } from './Rules';
 import { useSettings } from './SettingsContext';
 import type { Hand, Layout, Theme } from './settings';
 
 interface Props {
   initial: { names: [string, string]; target: number; bestOf: BestOf };
-  onStart: (names: [string, string], target: number, bestOf: BestOf) => void;
+  onStart: (names: [string, string], target: number, bestOf: BestOf, fun: boolean) => void;
   onStats: () => void;
 }
+
+const FUN: { value: 'off' | 'on'; label: string }[] = [
+  { value: 'off', label: 'Off' },
+  { value: 'on', label: '🐾 On' },
+];
 
 const TARGETS = [1000, 2000, 4000, 8000];
 const MODES: { value: BestOf; label: string }[] = [
@@ -59,7 +64,7 @@ export function SetupScreen({ initial, onStart, onStats }: Props) {
   const [p2, setP2] = useState(initial.names[1]);
   const [target, setTarget] = useState(initial.target);
   const [bestOf, setBestOf] = useState<BestOf>(initial.bestOf);
-  const { hand, layout, theme, update } = useSettings();
+  const { hand, layout, theme, fun, update } = useSettings();
 
   return (
     <div className="setup">
@@ -106,6 +111,20 @@ export function SetupScreen({ initial, onStart, onStats }: Props) {
       </div>
 
       <div className="field">
+        <span>Fun mode</span>
+        <Chips
+          options={FUN}
+          value={fun ? 'on' : 'off'}
+          onChange={(v) => update({ fun: v === 'on' })}
+        />
+        <small className="field-hint">
+          {fun
+            ? "Szotyi's Blessing and a special die for each player, every game."
+            : 'Classic rules. Turn on for Szotyi’s Blessing and special dice.'}
+        </small>
+      </div>
+
+      <div className="field">
         <span>Table</span>
         <Chips options={THEMES} value={theme} onChange={(v) => update({ theme: v })} />
       </div>
@@ -123,7 +142,7 @@ export function SetupScreen({ initial, onStart, onStats }: Props) {
       <button
         className="btn btn-primary"
         onClick={() =>
-          onStart([p1.trim() || 'Player 1', p2.trim() || 'Player 2'], target, bestOf)
+          onStart([p1.trim() || 'Player 1', p2.trim() || 'Player 2'], target, bestOf, fun)
         }
       >
         Begin the game
@@ -137,6 +156,13 @@ export function SetupScreen({ initial, onStart, onStats }: Props) {
         <summary>Scoring</summary>
         <ScoringTable />
       </details>
+
+      <details className="rules">
+        <summary>Fun mode: Blessing &amp; dice</summary>
+        <FunRules />
+      </details>
+
+      <p className="version">v{__APP_VERSION__}</p>
     </div>
   );
 }
