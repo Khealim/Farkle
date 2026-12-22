@@ -43,6 +43,10 @@ is saved on the device.
 - **🐈 Shame & Records:** win/loss records, farkle ranking, costliest farkle, farkle rate
   and the longest run of farkles.
 - **Hold to reset all** wipes both halls. It needs a 1.5 s press-and-hold, so a stray tap can't.
+- **Szotyi is not listed anywhere.** A player whose name contains "Szotyi" rolls rigged
+  dice, so his turns, wins, streaks and games are never recorded. The opponent's own
+  record of that game still counts. Szotyi entries saved by older versions are dropped
+  when the halls load.
 
 ## Fun mode & special dice (v2.0)
 

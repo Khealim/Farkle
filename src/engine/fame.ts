@@ -1,3 +1,5 @@
+import { isSzotyi } from './szotyi';
+
 export interface TurnRecord {
   name: string;
   points: number;
@@ -26,14 +28,16 @@ const STORAGE_KEY = 'farkle.fame.v1';
 
 export const emptyFame = (): Fame => ({ topTurns: [], biggestWin: null, closestWin: null });
 
+/** Szotyi's turns never count: his dice are rigged, so his records would be meaningless. */
 export function recordTurn(fame: Fame, name: string, points: number, at = Date.now()): Fame {
-  if (points <= 0) return fame;
+  if (points <= 0 || isSzotyi(name)) return fame;
   const topTurns = [...fame.topTurns, { name: name.trim(), points, at }]
     .sort((a, b) => b.points - a.points || a.at - b.at)
     .slice(0, TOP_TURNS);
   return { ...fame, topTurns };
 }
 
+/** Games involving Szotyi are skipped: a match against rigged dice says nothing about skill. */
 export function recordGameFame(
   fame: Fame,
   winner: string,
@@ -42,6 +46,7 @@ export function recordGameFame(
   loserScore: number,
   at = Date.now(),
 ): Fame {
+  if (isSzotyi(winner) || isSzotyi(loser)) return fame;
   const game: GameRecord = {
     winner: winner.trim(),
     loser: loser.trim(),
@@ -57,15 +62,21 @@ export function recordGameFame(
   };
 }
 
+const clean = (g: GameRecord | null | undefined): GameRecord | null =>
+  g && !isSzotyi(g.winner) && !isSzotyi(g.loser) ? g : null;
+
 export function loadFame(storage: Pick<Storage, 'getItem'> = localStorage): Fame {
   try {
     const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return emptyFame();
     const parsed = JSON.parse(raw) as Partial<Fame>;
+    // drop anything saved before Szotyi was excluded
     return {
-      topTurns: Array.isArray(parsed.topTurns) ? parsed.topTurns.slice(0, TOP_TURNS) : [],
-      biggestWin: parsed.biggestWin ?? null,
-      closestWin: parsed.closestWin ?? null,
+      topTurns: Array.isArray(parsed.topTurns)
+        ? parsed.topTurns.filter((t) => !isSzotyi(t.name)).slice(0, TOP_TURNS)
+        : [],
+      biggestWin: clean(parsed.biggestWin),
+      closestWin: clean(parsed.closestWin),
     };
   } catch {
     return emptyFame();
