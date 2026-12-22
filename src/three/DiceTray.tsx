@@ -25,7 +25,8 @@ function ResponsiveCamera() {
     const fitWidth = HALF_WIDTH / (halfTan * aspect) / 1.03;
     const dist = Math.max(7, fitWidth);
     camera.position.set(0, dist * 0.82, dist * 0.62);
-    camera.lookAt(0, 0, -0.4);
+    // wide screens keep two button stacks in the bottom corners, so frame the dice a bit higher
+    camera.lookAt(0, 0, aspect > 1.2 ? 0.05 : -0.4);
     camera.updateProjectionMatrix();
   }, [camera, size]);
   return null;

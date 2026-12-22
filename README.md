@@ -64,6 +64,14 @@ Turn on **Fun mode** on the setup screen (it's off by default and remembered).
 Special-die rules live in `src/engine/specials.ts` (pure and unit-tested), so new dice
 are one entry in `SPECIALS` plus its effect there.
 
+## Two-player buttons (v2.2)
+
+Roll and Hold to Bank appear **on both sides of the screen**, so two people sharing a
+tablet each have their own pair. In each stack **Roll is the bottom button and Hold to
+Bank sits above it**; both sides do exactly the same thing, so whoever's turn it is can
+use whichever is closer. This replaces the old Left/Right hand setting. On phones in
+portrait the two stacks are two columns at the bottom.
+
 ## Themes & layout (v1.3)
 
 - **Medieval table** (default): worn tavern planks, a stitched leather dice mat,
@@ -71,19 +79,16 @@ are one entry in `SPECIALS` plus its effect there.
   All textures are generated in code (`src/three/textures.ts`), so nothing extra
   to download. Switch to **Regular** any time.
 - **Landscape** is now full-bleed: the table fills the screen and the HUD floats
-  over it (scores in the top corners, Roll/Bank in the bottom corners).
+  over it (scores in the top corners, a button stack in each bottom corner).
 - **Layout toggle** (the ▯ / ▭ / A button in game, or on the setup screen): Auto
   follows the device orientation, or force Portrait / Landscape.
-- Theme, layout and hand are remembered on the device.
+- Theme and layout are remembered on the device.
 
 ## Extras (v1.2)
 
 - **Hold to Bank:** Bank only fires after a ~0.65 s press-and-hold (with a fill
-  animation), so a quick accidental tap can't bank. Roll and Bank sit at opposite
-  edges, and Roll is under your dominant thumb. Pick **Left / Right** hand on the
-  setup screen, or flip it any time with the hand button in the game.
-- **Landscape / tablet layout:** the dice fill the left side, scoreboard and
-  controls sit in a side panel. The camera also adapts so all dice fit on narrow phones.
+  animation), so a quick accidental tap can't bank.
+- **Landscape / tablet layout:** the camera adapts so all dice fit on narrow phones.
 - **Stats & Hall of Shame:** saved on the device (localStorage) — game/match
   records, best turn, farkle counts, costliest farkle and farkle rate.
 - **Rematch** keeps names and settings and gives the other player the first start.
