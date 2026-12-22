@@ -1,13 +1,13 @@
 import type { Action, Die, Face, GameState } from './types';
 import { hasAnyScore, scoreSelection } from './scoring';
 
-export function newGame(names: [string, string], target: number): GameState {
+export function newGame(names: [string, string], target: number, starter: 0 | 1 = 0): GameState {
   return {
     players: [
       { name: names[0], score: 0 },
       { name: names[1], score: 0 },
     ],
-    current: 0,
+    current: starter,
     target,
     dice: freshDice(),
     turnScore: 0,
@@ -56,7 +56,7 @@ export function canAct(state: GameState): boolean {
 export function reducer(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'NEW_GAME':
-      return newGame(action.names, action.target);
+      return newGame(action.names, action.target, action.starter);
 
     case 'ROLL': {
       if (state.phase !== 'turnStart' && !canAct(state)) return state;

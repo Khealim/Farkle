@@ -278,6 +278,148 @@ body {
   font-size: 13px;
 }
 
+.win-pips {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.win-pip {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--parchment-dark);
+  opacity: 0.6;
+}
+
+.win-pip-on {
+  background: var(--gold);
+  border-color: var(--gold);
+  opacity: 1;
+  box-shadow: 0 0 8px rgba(232, 184, 75, 0.7);
+}
+
+.match-score {
+  font-weight: bold;
+}
+
+/* ---------- decider roll-off ---------- */
+
+.starter {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+}
+
+.starter-title {
+  font-size: 40px;
+  font-variant: small-caps;
+  letter-spacing: 3px;
+  color: var(--gold);
+}
+
+.starter-sub {
+  font-style: italic;
+  opacity: 0.75;
+}
+
+.starter-dice {
+  display: flex;
+  gap: 36px;
+  margin: 16px 0;
+}
+
+.starter-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.starter-name {
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+.starter-result {
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.starter-tie {
+  font-style: italic;
+  font-size: 20px;
+  color: var(--parchment);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.starter-winner {
+  font-size: 28px;
+  font-weight: bold;
+  color: var(--gold);
+  animation: stamp 0.4s cubic-bezier(0.2, 2, 0.4, 1);
+}
+
+.die2d {
+  width: 96px;
+  height: 96px;
+  padding: 12px;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  background: linear-gradient(145deg, #f3ead6, #d9cba8);
+  border: 3px solid #a89468;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  transition: transform 0.3s, opacity 0.3s, box-shadow 0.3s;
+}
+
+.die2d span {
+  display: block;
+  place-self: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+
+.die2d .pip {
+  background: radial-gradient(circle at 35% 35%, #5a4632, #2b1d10);
+}
+
+.die2d-rolling {
+  animation: shake 0.18s linear infinite;
+}
+
+.die2d-winner {
+  transform: scale(1.2);
+  box-shadow: 0 0 28px rgba(232, 184, 75, 0.85);
+}
+
+.die2d-loser {
+  opacity: 0.45;
+  transform: scale(0.9);
+}
+
+@keyframes shake {
+  0% {
+    transform: rotate(-9deg) translateY(0);
+  }
+  50% {
+    transform: rotate(9deg) translateY(-6px);
+  }
+  100% {
+    transform: rotate(-9deg) translateY(0);
+  }
+}
+
 .rolling-hint {
   font-style: italic;
   opacity: 0.7;

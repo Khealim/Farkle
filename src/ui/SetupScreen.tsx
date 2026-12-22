@@ -1,15 +1,22 @@
 import { useState } from 'react';
+import type { BestOf } from '../engine/match';
 
 interface Props {
-  onStart: (names: [string, string], target: number) => void;
+  onStart: (names: [string, string], target: number, bestOf: BestOf) => void;
 }
 
 const TARGETS = [1000, 2000, 4000, 8000];
+const MODES: { value: BestOf; label: string }[] = [
+  { value: 1, label: 'Single game' },
+  { value: 3, label: 'Best of 3' },
+  { value: 5, label: 'Best of 5' },
+];
 
 export function SetupScreen({ onStart }: Props) {
   const [p1, setP1] = useState('Tomi');
   const [p2, setP2] = useState('Évi');
   const [target, setTarget] = useState(4000);
+  const [bestOf, setBestOf] = useState<BestOf>(3);
 
   return (
     <div className="setup">
@@ -40,9 +47,26 @@ export function SetupScreen({ onStart }: Props) {
         </div>
       </div>
 
+      <div className="field">
+        <span>Match</span>
+        <div className="targets">
+          {MODES.map((m) => (
+            <button
+              key={m.value}
+              className={`chip ${m.value === bestOf ? 'chip-active' : ''}`}
+              onClick={() => setBestOf(m.value)}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <button
         className="btn btn-primary"
-        onClick={() => onStart([p1.trim() || 'Player 1', p2.trim() || 'Player 2'], target)}
+        onClick={() =>
+          onStart([p1.trim() || 'Player 1', p2.trim() || 'Player 2'], target, bestOf)
+        }
       >
         Begin the game
       </button>
