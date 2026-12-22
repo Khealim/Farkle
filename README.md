@@ -32,6 +32,18 @@ Choose **Single game**, **Best of 3** or **Best of 5** on the setup screen.
   "best available" hint, no amounts on the buttons. Banked scores stay on the
   scoreboard, so you still have to count the turn yourself.
 
+## Themes & layout (v1.3)
+
+- **Medieval table** (default): worn tavern planks, a stitched leather dice mat,
+  bone dice with hand-bored pips, a flickering candle and a pewter tankard of ale.
+  All textures are generated in code (`src/three/textures.ts`), so nothing extra
+  to download. Switch to **Regular** any time.
+- **Landscape** is now full-bleed: the table fills the screen and the HUD floats
+  over it (scores in the top corners, Roll/Bank in the bottom corners).
+- **Layout toggle** (the ▯ / ▭ / A button in game, or on the setup screen): Auto
+  follows the device orientation, or force Portrait / Landscape.
+- Theme, layout and hand are remembered on the device.
+
 ## Extras (v1.2)
 
 - **Hold to Bank:** Bank only fires after a ~0.65 s press-and-hold (with a fill

@@ -580,45 +580,191 @@ body {
   align-items: center;
 }
 
-/* ---------- landscape / tablet ---------- */
+/* ---------- landscape: full-bleed table, HUD floats over the scene ---------- */
 
-@media (orientation: landscape) and (min-width: 640px) {
-  .game {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 36%);
-    grid-template-rows: auto minmax(0, 1fr);
+.game.layout-landscape {
+  position: relative;
+  display: block;
+}
+
+.game.layout-landscape .tray {
+  position: absolute;
+  inset: 0;
+}
+
+/* soft shading so floating text stays readable over the table */
+.game.layout-landscape::before,
+.game.layout-landscape::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 120px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.game.layout-landscape::before {
+  top: 0;
+  background: linear-gradient(180deg, rgba(10, 6, 2, 0.7), transparent);
+}
+
+.game.layout-landscape::after {
+  bottom: 0;
+  background: linear-gradient(0deg, rgba(10, 6, 2, 0.7), transparent);
+}
+
+.game.layout-landscape .scoreboard,
+.game.layout-landscape .controls {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.game.layout-landscape .scoreboard {
+  bottom: auto;
+  display: block;
+}
+
+.game.layout-landscape .player-card {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  width: min(190px, 30vw);
+  padding: 6px 14px;
+  background: rgba(20, 12, 4, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.game.layout-landscape .player-card:nth-child(1) {
+  left: max(16px, env(safe-area-inset-left));
+}
+
+.game.layout-landscape .player-card:nth-child(2) {
+  right: max(16px, env(safe-area-inset-right));
+}
+
+.game.layout-landscape .target-badge {
+  top: calc(16px + env(safe-area-inset-top));
+}
+
+.game.layout-landscape .controls {
+  gap: 0;
+}
+
+.game.layout-landscape .turn-info {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* Roll / Bank live in the bottom corners, where two-handed thumbs rest. */
+.game.layout-landscape .btn-row {
+  position: absolute;
+  left: max(20px, env(safe-area-inset-left));
+  right: max(20px, env(safe-area-inset-right));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  max-width: none;
+  width: auto;
+  pointer-events: none;
+}
+
+.game.layout-landscape .btn-row .btn {
+  flex: 0 1 210px;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.game.layout-landscape .btn-wide {
+  position: absolute;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  width: 230px;
+  pointer-events: auto;
+}
+
+.game.layout-landscape.hand-right .btn-wide {
+  right: max(20px, env(safe-area-inset-right));
+}
+
+.game.layout-landscape.hand-left .btn-wide {
+  left: max(20px, env(safe-area-inset-left));
+}
+
+.game.layout-landscape .rolling-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  padding: 0;
+}
+
+/* utility buttons: a slim column on the screen edge opposite the main hand */
+.game.layout-landscape .tools {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: column;
+  pointer-events: auto;
+}
+
+.game.layout-landscape.hand-right .tools {
+  left: max(14px, env(safe-area-inset-left));
+}
+
+.game.layout-landscape.hand-left .tools {
+  right: max(14px, env(safe-area-inset-right));
+}
+
+.tool-layout {
+  font-size: 15px;
+  font-weight: bold;
+}
+
+/* Forced landscape on a narrow screen: shrink the HUD so nothing overlaps or clips. */
+@media (max-width: 639px) {
+  .game.layout-landscape .player-card {
+    width: calc(50% - 24px);
+    top: calc(8px + env(safe-area-inset-top));
   }
 
-  .tray {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    height: 100%;
+  .game.layout-landscape .target-badge {
+    top: calc(78px + env(safe-area-inset-top));
   }
 
-  .scoreboard {
-    grid-column: 2;
-    grid-row: 1;
-    flex-direction: column;
-    padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 6px 6px;
+  .game.layout-landscape .btn-row {
+    left: 12px;
+    right: 12px;
+    gap: 12px;
   }
 
-  .target-badge {
-    position: static;
-    transform: none;
-    align-self: center;
+  .game.layout-landscape .btn-row .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 16px;
   }
 
-  .controls {
-    grid-column: 2;
-    grid-row: 2;
-    justify-content: center;
-    padding-right: calc(14px + env(safe-area-inset-right));
-    padding-left: 6px;
+  .game.layout-landscape .turn-info {
+    bottom: 96px;
   }
 
-  .btn-row {
-    flex-wrap: wrap;
-    gap: 14px;
+  .game.layout-landscape .btn-wide {
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+
+  .game.layout-landscape .tools,
+  .game.layout-landscape.hand-right .tools,
+  .game.layout-landscape.hand-left .tools {
+    top: auto;
+    bottom: 140px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    flex-direction: row;
   }
 }
 

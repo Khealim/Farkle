@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import type { Face } from '../engine/types';
+import type { Theme } from '../ui/settings';
+import { makeBoneFace } from './textures';
 
 /** Pip positions on a 256x256 face, in grid units of 64 from center. */
 const PIPS: Record<Face, [number, number][]> = {
@@ -76,25 +78,36 @@ function makeFaceTexture(n: Face): THREE.CanvasTexture {
   return tex;
 }
 
-let cachedMaterials: THREE.MeshStandardMaterial[] | null = null;
+const cachedMaterials: Partial<Record<Theme, THREE.MeshStandardMaterial[]>> = {};
 
 /**
  * Materials in BoxGeometry order [+x, -x, +y, -y, +z, -z]
  * mapped to faces [3, 4, 1, 6, 2, 5] (opposite faces sum to 7).
  */
-export function dieMaterials(): THREE.MeshStandardMaterial[] {
-  if (!cachedMaterials) {
+export function dieMaterials(theme: Theme): THREE.MeshStandardMaterial[] {
+  let mats = cachedMaterials[theme];
+  if (!mats) {
     const order: Face[] = [3, 4, 1, 6, 2, 5];
-    cachedMaterials = order.map(
-      (face) =>
-        new THREE.MeshStandardMaterial({
-          map: makeFaceTexture(face),
-          roughness: 0.55,
-          metalness: 0.05,
-        }),
-    );
+    mats = order.map((face) => {
+      if (theme === 'medieval') {
+        const map = makeBoneFace(face, PIPS[face]);
+        return new THREE.MeshStandardMaterial({
+          map,
+          bumpMap: map,
+          bumpScale: 1.4,
+          roughness: 0.82,
+          metalness: 0,
+        });
+      }
+      return new THREE.MeshStandardMaterial({
+        map: makeFaceTexture(face),
+        roughness: 0.55,
+        metalness: 0.05,
+      });
+    });
+    cachedMaterials[theme] = mats;
   }
-  return cachedMaterials;
+  return mats;
 }
 
 /** Quaternion that puts `value` on top (+y). */

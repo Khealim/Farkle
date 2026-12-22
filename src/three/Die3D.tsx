@@ -1,7 +1,9 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { Die } from '../engine/types';
+import type { Theme } from '../ui/settings';
 import { dieMaterials, orientationFor } from './faces';
 
 const DIE_SIZE = 0.92;
@@ -18,6 +20,7 @@ const KEPT_SCALE = 0.55;
 
 interface Props {
   die: Die;
+  theme: Theme;
   rolling: boolean;
   rollId: number;
   onTap: (id: number) => void;
@@ -37,9 +40,16 @@ function easeOutCubic(t: number) {
   return 1 - Math.pow(1 - t, 3);
 }
 
-export function Die3D({ die, rolling, rollId, onTap }: Props) {
+export function Die3D({ die, theme, rolling, rollId, onTap }: Props) {
   const group = useRef<THREE.Group>(null!);
-  const materials = useMemo(() => dieMaterials(), []);
+  const materials = useMemo(() => dieMaterials(theme), [theme]);
+  const geometry = useMemo(
+    () =>
+      theme === 'medieval'
+        ? new RoundedBoxGeometry(DIE_SIZE, DIE_SIZE, DIE_SIZE, 4, 0.09)
+        : new THREE.BoxGeometry(DIE_SIZE, DIE_SIZE, DIE_SIZE),
+    [theme],
+  );
   const anim = useRef<Anim>({
     rollId: -1,
     start: 0,
@@ -135,14 +145,13 @@ export function Die3D({ die, rolling, rollId, onTap }: Props) {
       <mesh
         castShadow
         receiveShadow
+        geometry={geometry}
         material={materials}
         onPointerDown={(e) => {
           e.stopPropagation();
           onTap(die.id);
         }}
-      >
-        <boxGeometry args={[DIE_SIZE, DIE_SIZE, DIE_SIZE]} />
-      </mesh>
+      />
       {die.selected && !die.kept && (
         <mesh position={[0, -DIE_SIZE / 2 + 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.62, 0.78, 32]} />
